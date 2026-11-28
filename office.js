@@ -35,7 +35,9 @@
       say: [next[0] ? 'Faltan ' + next[0].days + ' días: ' + next[0].title.toLowerCase() + '.' : 'Sin fechas cerca.'].concat(st.deut.say || []), actions: [] };
     const apoc = { id: 'apoc', name: 'Apocalipsis', role: 'Ideas de mejora para tus apps', color: '#ff6b4a', body: '#4a1d14', mark: 'Ω', prop: 'bulb', bible: true,
       health: 'ok', mode: (st.apoc.ideas || []).length ? 'idea' : 'working', ideas: st.apoc.ideas || [], say: st.apoc.say || [], actions: [] };
-    return { apps, bible: [genesis, deut, apoc], all: [genesis, deut, apoc].concat(apps) };
+    const tasks = (st.tasks || []).map((t) => Object.assign({ kind: 'task', health: t.lastOk === false ? 'bad' : (t.actions || []).length ? 'warn' : t.last ? 'ok' : 'unk' }, t));
+    genesis.actions = genesis.actions.concat(tasks.flatMap((t) => (t.actions || []).map((x) => Object.assign({ app: t.name }, x)))).sort((x, y) => (x.prio || 9) - (y.prio || 9));
+    return { apps, tasks, bible: [genesis, deut, apoc], all: [genesis, deut, apoc].concat(apps) };
   }
 
   let cast = null, selected = null, view = null;
@@ -46,12 +48,15 @@
     const n = { ok: 0, help: 0, nodata: 0 };
     cast.apps.forEach((a) => n[group(a)]++);
     $('#ofTitle').textContent = cast.bible[0].health === 'bad' ? 'Algo está caído' : n.help ? n.help + ' apps piden un vistazo, nada caído' : 'Todo en orden';
+    const tWait = cast.tasks.filter((t) => t.health === 'warn' || t.health === 'bad').length;
     $('#ofStats').innerHTML = Object.entries(GROUPS).map(([k, [t, col]]) =>
-      `<button class="stat" data-group="${k}" aria-label="Ver ${t}"><b style="color:${col}">${n[k]}</b><span>${t}</span></button>`).join('');
+      `<button class="stat" data-group="${k}" aria-label="Ver ${t}"><b style="color:${col}">${n[k]}</b><span>${t}</span></button>`).join('') +
+      `<button class="stat" data-group="tasks" aria-label="Ver tareas programadas"><b style="color:#60a5fa">${cast.tasks.length}</b><span>tareas${tWait ? ', ' + tWait + ' te esperan' : ''}</span></button>`;
     $('#ofUpdated').textContent = 'Última ronda: ' + new Date(st.updated).toLocaleString('es', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + ' · ' + st.by;
   }
   let queue = [], qi = 0;
   function openGroup(k) {
+    if (k === 'tasks') return openTasks();
     queue = cast.apps.filter((a) => group(a) === k);
     qi = 0;
     document.querySelectorAll('#ofStats .stat').forEach((b) => b.classList.toggle('on', b.dataset.group === k));
@@ -65,6 +70,54 @@
       <div class="btns">${queue.length > 1 ? '<button class="btn main" id="qNext">Siguiente en la oficina</button>' : ''}<button class="btn" id="qAll">Ver todas</button></div>`;
     if (queue[0] && view) view.focus(queue[0].id);
     if (innerWidth < 860) $('#ofFig').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  const when = (iso) => { if (!iso) return 'Todavía no'; const d = new Date(iso), days = Math.round((d - NOW) / 864e5);
+    const t = d.toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit' });
+    if (Math.abs(days) < 1 && d.getDate() === NOW.getDate()) return 'Hoy ' + t;
+    if (days === 1 || (days === 0 && d > NOW)) return 'Mañana ' + t;
+    if (days === -1) return 'Ayer ' + t;
+    return d.toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' }) + ' ' + t; };
+  function taskLine(t) { return (t.actions || []).length ? (t.actions[0].title) : (t.say || [])[0] || ''; }
+  function openTasks() {
+    document.querySelectorAll('#ofStats .stat').forEach((b) => b.classList.toggle('on', b.dataset.group === 'tasks'));
+    const list = cast.tasks.slice().sort((a, b) => ({ bad: 0, warn: 1, ok: 2, unk: 3 }[a.health] - { bad: 0, warn: 1, ok: 2, unk: 3 }[b.health]));
+    if (view) view.highlight(list.map((t) => t.id));
+    $('#ofCard').hidden = false;
+    $('#ofCard').innerHTML = `<div class="who"><span class="dot" style="background:#60a5fa"></span>Tareas programadas (${list.length})</div>
+      <h3>Tus robots de trabajo</h3><div class="meta">Lo que mandaron, lo que pasó y si alguien quiere saber más.</div>
+      <div class="qlist">${list.map((t) => `<button class="qrow" data-task="${esc(t.id)}"><span class="logo" style="background:${esc(t.color)}">${esc(t.mark)}</span>
+        <span><b>${esc(t.name)}</b><small>${esc(t.biz)} · próxima: ${esc(when(t.next))}</small><small>${esc(taskLine(t))}</small></span><span class="dot" style="background:${COLORS[t.health]}"></span></button>`).join('')}</div>
+      <div class="btns"><button class="btn" id="qAll">Ver todas las apps</button></div>`;
+    if (view) view.overview();
+    if (innerWidth < 860) $('#ofCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function openTask(id) {
+    const t = cast.tasks.find((x) => x.id === id); if (!t) return;
+    selected = id;
+    const kpi = (k, v) => `<div class="kpi"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
+    const max = Math.max(1, ...(t.funnel || []).map((f) => +f[1] || 0));
+    const funnel = (t.funnel || []).length ? `<h4>Qué está pasando</h4><div class="funnel">${t.funnel.map(([k, v]) => `<div class="fr"><span>${esc(k)}</span><i style="width:${Math.max(3, Math.round((+v / max) * 100))}%"></i><b>${esc(v)}</b></div>`).join('')}</div>` : '';
+    const links = (t.links || []).filter(([, u]) => safeUrl(u));
+    $('#ficha').innerHTML = `<div class="fhead" style="--brand:${esc(t.color)}"><div class="fin">
+        <button class="back" id="fBack" aria-label="Volver a la oficina">‹ Oficina</button>
+        <div class="fid"><span class="logo big" style="background:${esc(t.color)}">${esc(t.mark)}</span><div><h1>${esc(t.name)}</h1><p>${esc(t.biz)}</p></div></div>
+        <div class="fstate"><span class="dot" style="background:${COLORS[t.health]}"></span>${t.lastOk === false ? 'La última vez falló' : t.last ? 'Funcionando' : 'Todavía no corre'}</div>
+        <p class="quote">“${esc((t.say || []).join(' '))}”</p></div></div>
+      <div class="wrap">
+        ${links.length ? `<div class="links">${links.map(([n, u], i) => `<a class="btn big${i ? '' : ' main'}" href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}</div>` : ''}
+        <h4>Qué hace</h4><div class="card"><p>${esc(t.what)}</p></div>
+        <h4>Cuándo</h4>
+        <div class="rows"><div class="r"><span>Horario</span><b>${esc(t.schedule)}</b></div><div class="r"><span>Última vez</span><b class="${t.lastOk === false ? 'badc' : t.last ? 'okc' : 'muted'}">${esc(when(t.last))}</b></div><div class="r"><span>Próxima</span><b>${esc(when(t.next))}</b></div></div>
+        ${(t.kpis || []).length ? `<h4>Lo que mandó y encontró</h4><div class="kpis">${t.kpis.map(([k, v]) => kpi(k, v)).join('')}</div>` : ''}
+        ${funnel}
+        ${t.interested ? `<div class="card hot"><b>${esc(t.interested)} ${t.interested === 1 ? 'persona quiere' : 'personas quieren'} saber más</b><small>Los nombres están en Notion, no aquí, porque esta página es pública.</small></div>` : (t.funnel || []).length ? '<p class="fine">Nadie pidió más información todavía. Te aviso apenas pase.</p>' : ''}
+        <h4>Qué hacer</h4><div class="card">${(t.actions || []).length ? t.actions.map(actionHtml).join('') : '<p>Nada por ahora.</p>'}</div>
+        <div class="btns"><button class="btn" data-group-open="tasks">Ver todas las tareas</button><button class="btn" id="fBack2">Volver a la oficina</button></div>
+        <p class="fine">Datos de la última ronda de Genesis. Solo números y estados: los nombres de personas y negocios se quedan en Notion.</p>
+      </div>`;
+    sections('ficha');
+    try { history.replaceState(null, '', '#task-' + id); } catch (_) {}
+    scrollTo(0, 0);
   }
   function clearGroup() {
     document.querySelectorAll('#ofStats .stat').forEach((b) => b.classList.remove('on'));
@@ -175,10 +228,13 @@
     if (t.closest('#qAll')) { clearGroup(); return; }
     if (t.closest('#fBack') || t.closest('#fBack2')) { closeApp(); return; }
     if (t.closest('#toActs')) { if (window.show) window.show('acciones'); return; }
+    const tk = t.closest('[data-task]');
+    if (tk) { const id = tk.dataset.task; if (view && !document.querySelector('#ficha.on')) { view.focus(id); setTimeout(() => openTask(id), 650); } else openTask(id); return; }
+    if (t.closest('[data-group-open]')) { closeApp(); openTasks(); return; }
     const op = t.closest('[data-open]');
     if (op) { const id = op.dataset.open; if (view && !document.querySelector('#ficha.on')) view.goTo(id); else openApp(id); }
   });
-  addEventListener('hashchange', () => { const h = location.hash.slice(1); if (cast && h.startsWith('app-')) openApp(h.slice(4)); });
+  addEventListener('hashchange', () => { const h = location.hash.slice(1); if (cast && h.startsWith('app-')) openApp(h.slice(4)); if (cast && h.startsWith('task-')) openTask(h.slice(5)); });
 
   /* ---------- escena 3D isometrica ---------- */
   function scene3d() {
@@ -262,22 +318,44 @@
     const centerPos = { genesis: [0, 0, 2.6], deut: [-2.4, 0, -1.4], apoc: [2.4, 0, -1.4] };
     cast.bible.forEach((a) => { const p = makePerson(a); p.position.set(...centerPos[a.id]); p.scale.setScalar(a.id === 'genesis' ? 1.15 : 1); p.userData.home = p.position.clone(); scene.add(p); people.push(p); });
 
+    // robots de las tareas programadas, en un anillo exterior entre las salas
+    const TC = { ok: 0x4ade80, warn: 0xfacc15, bad: 0xf87171, unk: 0x6b7280 };
+    cast.tasks.forEach((t, i) => {
+      const ang = ((i + 0.5) / cast.tasks.length) * Math.PI * 2, r = 12.4;
+      const g = new T.Group(); g.position.set(Math.sin(ang) * r, 0, Math.cos(ang) * r); g.rotation.y = ang;
+      const rig = new T.Group(); g.add(rig);
+      const pad = new T.Mesh(new T.CylinderGeometry(0.75, 0.85, 0.15, 24), M(0x18213f)); pad.position.y = 0.07; g.add(pad);
+      const bodyM = M(t.color, { metalness: 0.3, roughness: 0.4 });
+      const body = new T.Mesh(new T.BoxGeometry(0.7, 0.7, 0.5), bodyM); body.position.y = 0.75; body.castShadow = true; rig.add(body);
+      const head = new T.Mesh(new T.SphereGeometry(0.33, 20, 14), M(0xe5e7eb, { metalness: 0.4, roughness: 0.3 })); head.position.y = 1.35; head.castShadow = true; rig.add(head);
+      const visor = new T.Mesh(new T.BoxGeometry(0.42, 0.12, 0.05), new T.MeshBasicMaterial({ color: 0x38bdf8 })); visor.position.set(0, 1.38, 0.3); rig.add(visor);
+      const ant = new T.Mesh(new T.CylinderGeometry(0.02, 0.02, 0.3), M(0x9ca3af)); ant.position.y = 1.8; rig.add(ant);
+      const bulb = new T.Mesh(new T.SphereGeometry(0.09, 12, 10), new T.MeshBasicMaterial({ color: TC[t.health] })); bulb.position.y = 1.98; rig.add(bulb);
+      const logo = new T.Mesh(new T.PlaneGeometry(0.34, 0.34), new T.MeshBasicMaterial({ map: badge(t.mark, t.color), transparent: true })); logo.position.set(0, 0.78, 0.26); rig.add(logo);
+      const arms = [-1, 1].map((sd) => { const a = new T.Mesh(new T.BoxGeometry(0.12, 0.45, 0.12), bodyM); a.position.set(0.45 * sd, 0.78, 0); rig.add(a); return a; });
+      const halo = new T.Mesh(new T.TorusGeometry(0.16, 0.03, 6, 20), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0 })); g.add(halo);
+      const ring = new T.Mesh(new T.RingGeometry(0.9, 1.02, 40), new T.MeshBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0, side: T.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.16; g.add(ring);
+      Object.assign(g.userData, { id: t.id, rig, arms, legs: [], head, halo, a: Object.assign({ mode: 'robot', say: t.say }, t), robot: true, bulb, visor, ring, ang });
+      g.traverse((o) => (o.userData.id = t.id));
+      scene.add(g); people.push(g);
+    });
+
     people.forEach((p) => {
       const m = p.userData.a.mode;
       const ic = m === 'alert' ? sprite('!', '#facc15', 0.7) : m === 'sleeping' ? sprite('z', '#c7d2fe', 0.55) : m === 'nodata' ? sprite('?', '#97a0c3', 0.6) : null;
       if (ic) { ic.position.y = 3.25; p.add(ic); p.userData.icon = ic; }
     });
 
-    const tags = people.map((p) => { const el = document.createElement('button'); el.className = 'tag3d'; el.dataset.open = p.userData.id;
+    const tags = people.map((p) => { const el = document.createElement('button'); el.className = 'tag3d' + (p.userData.robot ? ' robot' : ''); if (p.userData.robot) el.dataset.task = p.userData.id; else el.dataset.open = p.userData.id;
       el.innerHTML = `<b>${esc(p.userData.a.name)}</b><span>${esc((p.userData.a.say || [])[0] || '')}</span>`;
-      if (!['alert', 'sleeping', 'nodata', 'patrol', 'idea', 'celebrating'].includes(p.userData.a.mode)) el.classList.add('quiet');
+      if (!['alert', 'sleeping', 'nodata', 'patrol', 'idea', 'celebrating'].includes(p.userData.a.mode) && !(p.userData.robot && p.userData.a.health === 'warn')) el.classList.add('quiet');
       fig.appendChild(el); return { el, p, n: 0 }; });
     setInterval(() => tags.forEach((t) => { const s = t.p.userData.a.say || []; if (s.length > 1) { t.n = (t.n + 1) % s.length; t.el.querySelector('span').textContent = s[t.n]; } }), 5000);
 
     // camara: gira, se acerca y vuela a una sala
     const cur = { yaw: Math.PI / 4, zoom: 1, look: new T.Vector3(0, 0.8, 0) }, goal = { yaw: Math.PI / 4, zoom: 1, look: new T.Vector3(0, 0.8, 0) };
     let drag = null, moved = 0;
-    const sizeNow = () => { const w = fig.clientWidth, h = fig.clientHeight; if (!w || !h) return false; const s = (w < 560 ? 12.5 : 9.8) / cur.zoom;
+    const sizeNow = () => { const w = fig.clientWidth, h = fig.clientHeight; if (!w || !h) return false; const s = (w < 560 ? 15.5 : 12.5) / cur.zoom;
       if (cv.width !== Math.round(w * R.getPixelRatio()) || cv.height !== Math.round(h * R.getPixelRatio())) R.setSize(w, h, false);
       cam.left = -s * w / h; cam.right = s * w / h; cam.top = s; cam.bottom = -s; cam.updateProjectionMatrix(); return true; };
     const place = () => { const d = 30; cam.position.set(cur.look.x + Math.sin(cur.yaw) * d, cur.look.y + d * 0.82, cur.look.z + Math.cos(cur.yaw) * d); cam.lookAt(cur.look); };
@@ -287,7 +365,8 @@
     const ray = new T.Raycaster(), v2 = new T.Vector2();
     cv.addEventListener('pointerup', (e) => { drag = null; if (moved > 6) return; const r = cv.getBoundingClientRect();
       v2.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, cam);
-      const hit = ray.intersectObjects(people, true)[0]; if (hit) goTo(hit.object.userData.id); });
+      const hit = ray.intersectObjects(people, true)[0]; if (!hit) return; const id = hit.object.userData.id;
+      if (cast.tasks.some((x) => x.id === id)) { focus(id); setTimeout(() => openTask(id), 650); } else goTo(id); });
 
     let lit = null;
     function focus(id) {
@@ -295,7 +374,7 @@
       const p = people.find((x) => x.userData.id === id); if (!p) return;
       const w = new T.Vector3(); p.getWorldPosition(w);
       goal.look.set(w.x, 0.8, w.z); goal.zoom = innerWidth < 560 ? 1.9 : 1.6;
-      if (p.userData.room) { let a = p.userData.ang; while (a - goal.yaw > Math.PI) a -= Math.PI * 2; while (goal.yaw - a > Math.PI) a += Math.PI * 2; goal.yaw = a; }
+      if (p.userData.ang != null) { let a = p.userData.ang; while (a - goal.yaw > Math.PI) a -= Math.PI * 2; while (goal.yaw - a > Math.PI) a += Math.PI * 2; goal.yaw = a; }
     }
     let pending = null;
     function goTo(id) { focus(id); clearTimeout(pending); const a = cast.all.find((x) => x.id === id); pending = setTimeout(() => openApp(id), a && a.bible ? 0 : 700); }
@@ -326,6 +405,15 @@
       core.scale.setScalar(1 + Math.sin(t * 2) * 0.05);
       people.forEach((p, i) => {
         const u = p.userData, m = u.a.mode, sel = u.id === selected, on = !!lit && lit.includes(u.id);
+        if (u.robot) {
+          if (u.ring) u.ring.material.opacity = sel ? 0.9 : on ? 0.4 + Math.sin(t * 4) * 0.2 : 0;
+          if (!calm) { u.rig.position.y = 0.12 + Math.sin(t * 2 + i) * 0.08; u.bulb.material.opacity = 1; u.bulb.scale.setScalar(u.a.health === 'warn' || u.a.health === 'bad' ? 1 + Math.abs(Math.sin(t * 5)) * 0.6 : 1);
+            u.visor.material.color.setHSL(0.55, 0.9, u.a.last ? 0.55 + Math.sin(t * 3 + i) * 0.15 : 0.25);
+            if (u.a.last) { u.arms[0].rotation.x = Math.sin(t * 6 + i) * 0.5; u.arms[1].rotation.x = -Math.sin(t * 6 + i) * 0.5; } }
+          const tg = tags[i]; v3.set(0, 2.5, 0); p.localToWorld(v3); v3.project(cam);
+          tg.el.style.transform = `translate(${(v3.x * 0.5 + 0.5) * fig.clientWidth}px,${(-v3.y * 0.5 + 0.5) * fig.clientHeight}px) translate(-50%,-100%)`;
+          tg.el.classList.toggle('sel', sel); return;
+        }
         u.halo.position.y = 2.75 + Math.sin(t * 2 + i) * 0.06; u.halo.rotation.z = t;
         if (u.ring) u.ring.material.opacity = sel ? 0.9 : on ? 0.45 + Math.sin(t * 4) * 0.25 : 0;
         if (!calm) {
@@ -360,6 +448,6 @@
     cast = buildCast(st);
     renderSummary(st); renderActions(); scene3d();
     const h = location.hash.slice(1);
-    if (h.startsWith('app-')) openApp(h.slice(4)); else showCard('genesis');
+    if (h.startsWith('app-')) openApp(h.slice(4)); else if (h.startsWith('task-')) openTask(h.slice(5)); else showCard('genesis');
   }).catch(() => { $('#ofTitle').textContent = 'No pude leer el estado de tus apps'; });
 })();

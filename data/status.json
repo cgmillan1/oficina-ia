@@ -400,5 +400,320 @@
       "Tengo 5 ideas nuevas.",
       "La mejor: avisos de fotos en Sonec."
     ]
-  }
+  },
+  "tasks": [
+    {
+      "id": "prospectos",
+      "name": "Buscador de prospectos",
+      "biz": "Obra Digital",
+      "what": "Busca contratistas de sótanos en Thumbtack y Marketplace, revisa su web y los anota en Notion. Nunca contacta a nadie.",
+      "schedule": "Lun, mié y vie 10:17 am",
+      "next": "2026-11-30T10:17:00-07:00",
+      "last": null,
+      "lastOk": null,
+      "color": "#f97316",
+      "mark": "P",
+      "kpis": [
+        [
+          "Prospectos en la lista",
+          17
+        ],
+        [
+          "Nuevos esta semana",
+          17
+        ],
+        [
+          "Listos para demo",
+          14
+        ]
+      ],
+      "funnel": [
+        [
+          "Investigados",
+          14
+        ],
+        [
+          "Contactados",
+          2
+        ],
+        [
+          "Abrieron demo",
+          0
+        ],
+        [
+          "Respondieron",
+          0
+        ],
+        [
+          "Llamada agendada",
+          0
+        ],
+        [
+          "Ganados",
+          0
+        ]
+      ],
+      "interested": 0,
+      "say": [
+        "Tengo 14 negocios investigados esperando su demo."
+      ],
+      "actions": [
+        {
+          "title": "Armar demos para los 14 investigados",
+          "why": "Ninguno tiene demo todavía; sin demo no hay seguimiento.",
+          "link": "https://app.notion.com/p/426014f5e56a818f9241ecf30614dcd2",
+          "prio": 2
+        }
+      ],
+      "links": [
+        [
+          "Ver leads en Notion",
+          "https://app.notion.com/p/426014f5e56a818f9241ecf30614dcd2"
+        ]
+      ]
+    },
+    {
+      "id": "seguimientos",
+      "name": "Seguimientos de la mañana",
+      "biz": "Obra Digital",
+      "what": "Revisa quién abrió su demo, qué seguimientos tocan hoy y te manda el mensaje listo para copiar.",
+      "schedule": "Lun a vie 6:45 am",
+      "next": "2026-11-30T06:45:00-07:00",
+      "last": "2026-11-28T09:44:00-07:00",
+      "lastOk": true,
+      "color": "#eab308",
+      "mark": "S",
+      "kpis": [
+        [
+          "Contactados",
+          2
+        ],
+        [
+          "Seguimientos para hoy",
+          0
+        ],
+        [
+          "Abrieron su demo",
+          0
+        ]
+      ],
+      "funnel": [],
+      "interested": 0,
+      "say": [
+        "Hoy no toca ningún seguimiento.",
+        "Te aviso apenas alguien abra su demo."
+      ],
+      "actions": [],
+      "links": [
+        [
+          "Ver leads en Notion",
+          "https://app.notion.com/p/426014f5e56a818f9241ecf30614dcd2"
+        ],
+        [
+          "Aperturas de demos",
+          "https://docs.google.com/spreadsheets/d/1NVmKHqeGm6DcOf2LCQPrDEcK2xVV516a2SGVcPtE5es/edit"
+        ]
+      ]
+    },
+    {
+      "id": "reel-casas",
+      "name": "Reel diario de casas",
+      "biz": "Utah Home For Sale Deals",
+      "what": "Toma una casa de 'Casas para promover', hace el Reel con fotos reales y te deja el caption listo. Tú lo publicas.",
+      "schedule": "Todos los días 10:39 am",
+      "next": "2026-11-29T10:39:00-07:00",
+      "last": "2026-11-28T10:39:00-07:00",
+      "lastOk": true,
+      "color": "#ec4899",
+      "mark": "R",
+      "kpis": [
+        [
+          "Videos listos",
+          1
+        ],
+        [
+          "Aprobados",
+          2
+        ],
+        [
+          "Pendientes en la cola",
+          0
+        ]
+      ],
+      "funnel": [],
+      "interested": 0,
+      "say": [
+        "La cola está vacía: agrega casas para que mañana haga otro Reel."
+      ],
+      "actions": [
+        {
+          "title": "Agregar casas a 'Casas para promover'",
+          "why": "Sin casas pendientes, el Reel de mañana no se hace.",
+          "link": "https://app.notion.com/p/426014f5e56a81be95cfec35ab74fd88",
+          "prio": 1
+        }
+      ],
+      "links": [
+        [
+          "Configuración del Reel",
+          "https://app.notion.com/p/426014f5e56a81be95cfec35ab74fd88"
+        ]
+      ]
+    },
+    {
+      "id": "reels-review",
+      "name": "Revisión diaria de reels",
+      "biz": "Aprendizaje",
+      "what": "Mira y escucha los reels que guardas en Reel Inbox y anota ideas en Reel Insights.",
+      "schedule": "Todos los días 8:47 pm",
+      "next": "2026-11-28T20:47:00-07:00",
+      "last": null,
+      "lastOk": null,
+      "color": "#a855f7",
+      "mark": "V",
+      "kpis": [],
+      "funnel": [],
+      "interested": 0,
+      "say": [
+        "Esta noche reviso los reels nuevos."
+      ],
+      "actions": [],
+      "links": [
+        [
+          "Reel Insights",
+          "https://app.notion.com/p/425014f5e56a816aafc1e988aa3482e7"
+        ]
+      ]
+    },
+    {
+      "id": "reels-semanal",
+      "name": "Revisión semanal de Reels",
+      "biz": "Utah Home For Sale Deals",
+      "what": "Actualiza tasas y música del kit de Reels y revisa resultados de la semana.",
+      "schedule": "Domingos 6:34 pm",
+      "next": "2026-11-29T18:34:00-07:00",
+      "last": null,
+      "lastOk": null,
+      "color": "#f43f5e",
+      "mark": "W",
+      "kpis": [],
+      "funnel": [],
+      "interested": 0,
+      "say": [
+        "Mañana reviso tasas y música."
+      ],
+      "actions": [],
+      "links": [
+        [
+          "Configuración del Reel",
+          "https://app.notion.com/p/426014f5e56a81be95cfec35ab74fd88"
+        ]
+      ]
+    },
+    {
+      "id": "salud",
+      "name": "Salud de sitios de clientes",
+      "biz": "Apps de clientes",
+      "what": "Revisa que los sitios carguen y mantiene activas las bases de datos gratis.",
+      "schedule": "Lun y jue 5:47 am",
+      "next": "2026-11-30T05:47:00-07:00",
+      "last": null,
+      "lastOk": null,
+      "color": "#22c55e",
+      "mark": "H",
+      "kpis": [],
+      "funnel": [],
+      "interested": 0,
+      "say": [
+        "El lunes reviso todos los sitios."
+      ],
+      "actions": [],
+      "links": []
+    },
+    {
+      "id": "mercado",
+      "name": "Mercado semanal Utah",
+      "biz": "Utah Home For Sale Deals",
+      "what": "Tasas, noticias del mercado y 3 ideas de Reels para la semana.",
+      "schedule": "Lunes 6:13 am",
+      "next": "2026-11-30T06:13:00-07:00",
+      "last": null,
+      "lastOk": null,
+      "color": "#0ea5e9",
+      "mark": "M",
+      "kpis": [],
+      "funnel": [],
+      "interested": 0,
+      "say": [
+        "El lunes te traigo el mercado de la semana."
+      ],
+      "actions": [],
+      "links": []
+    },
+    {
+      "id": "cplus-semanal",
+      "name": "Resumen semanal de C Plus",
+      "biz": "C Plus",
+      "what": "Proyectos, cobros pendientes y leads nuevos de C Plus.",
+      "schedule": "Lunes 6:38 am",
+      "next": "2026-11-30T06:38:00-07:00",
+      "last": "2026-11-23T06:39:00-07:00",
+      "lastOk": true,
+      "color": "#f2a33a",
+      "mark": "C",
+      "kpis": [],
+      "funnel": [],
+      "interested": 0,
+      "say": [
+        "El último resumen salió bien el 23 de nov."
+      ],
+      "actions": [],
+      "links": [
+        [
+          "Admin de C Plus",
+          "https://cgmillan1.github.io/cplus/admin.html"
+        ]
+      ]
+    },
+    {
+      "id": "skills",
+      "name": "Revisión mensual de skills",
+      "biz": "Mi setup",
+      "what": "Qué plugins y skills usaste y cuáles conviene apagar.",
+      "schedule": "Día 1 de cada mes 11:41 am",
+      "next": "2026-12-01T11:41:00-07:00",
+      "last": null,
+      "lastOk": null,
+      "color": "#64748b",
+      "mark": "K",
+      "kpis": [],
+      "funnel": [],
+      "interested": 0,
+      "say": [
+        "El 1 de diciembre reviso tus skills."
+      ],
+      "actions": [],
+      "links": []
+    },
+    {
+      "id": "oficina",
+      "name": "Ronda de la oficina",
+      "biz": "Esta oficina",
+      "what": "Genesis, Apocalipsis y Deuteronomio actualizan todo lo que ves aquí.",
+      "schedule": "Todos los días 6:23 am",
+      "next": "2026-11-29T06:23:00-07:00",
+      "last": null,
+      "lastOk": null,
+      "color": "#e8b931",
+      "mark": "O",
+      "kpis": [],
+      "funnel": [],
+      "interested": 0,
+      "say": [
+        "Mañana hago mi primera ronda sola."
+      ],
+      "actions": [],
+      "links": []
+    }
+  ]
 }
