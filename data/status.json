@@ -233,14 +233,21 @@
       "usage7": null,
       "lastActivityDays": null,
       "say": [
-        "No sé si alguien ve los autos.",
-        "Conéctame y te digo qué auto miran más."
+        "Ya tengo el contador instalado, me falta la llave de la base de datos de Santi.",
+        "Cuando me conectes te digo qué auto miran más."
       ],
       "actions": [
         {
-          "title": "Conectar seguimiento a Caccer",
-          "why": "Saber qué autos ven y cuántos tocan el botón de Instagram.",
-          "link": "https://cgmillan1.github.io/caccer-motorsports/",
+          "title": "Pedirle a Santi que te invite a su Supabase",
+          "why": "Así Genesis puede leer el uso cada mañana. En Supabase: Organization > Team > Invite, con tu correo, rol Developer o Read-only. Es gratis.",
+          "link": "https://supabase.com/dashboard/org/_/team",
+          "prio": 2,
+          "msg": "Hola Santi, ¿me puedes invitar a tu proyecto de Supabase de Caccer? Es para revisar cada mañana que la página de los autos esté funcionando y ver cuáles autos miran más. Entras a supabase.com, Organization, Team, Invite, y pones mi correo. ¡Gracias!"
+        },
+        {
+          "title": "Activar el contador en el sitio de Caccer",
+          "why": "Correr supabase/migrations/002_insights.sql en el proyecto de Santi y poner la URL y la llave pública en la línea de pulse.js al final de index.html.",
+          "link": "https://github.com/cgmillan1/caccer-motorsports",
           "prio": 3
         }
       ]
@@ -259,15 +266,16 @@
       "usage7": null,
       "lastActivityDays": null,
       "say": [
-        "Mi base de datos todavía no está conectada.",
-        "Las reservas viven solo en el navegador."
+        "Mi contador ya está instalado, falta crear mi base de datos.",
+        "Sin base de datos, las reservas no le llegan a Karol."
       ],
       "actions": [
         {
-          "title": "Conectar la base de datos de Petit Atelier",
-          "why": "Sin base de datos, las reservas y el seguimiento no le llegan a Karol.",
-          "link": "https://cgmillan1.github.io/petit-atelier-events/",
-          "prio": 2
+          "title": "Crear la base de datos de Petit Atelier en la cuenta de Karol",
+          "why": "Supabase gratis en una cuenta de Karol (como hiciste con Santi). Luego seguir 'Going live' del README; el paso 6 ya incluye el contador.",
+          "link": "https://github.com/cgmillan1/petit-atelier-events#going-live-about-30-minutes",
+          "prio": 2,
+          "msg": "Hola Karol, para que las reservas de tu página te lleguen de verdad necesito que crees una cuenta gratis en supabase.com con el correo de Petit Atelier y me invites (Organization, Team, Invite). Te toma 5 minutos y yo hago el resto."
         }
       ]
     },
@@ -303,14 +311,20 @@
       "usage7": null,
       "lastActivityDays": null,
       "say": [
-        "Tengo el código de Google Analytics vacío.",
-        "Ponme un ID y te cuento cuántos leads llegan."
+        "Ya mido pasos y leads, pero el ID de Google Analytics está vacío.",
+        "Ponme un ID y conecta Windsor.ai para que Genesis lo lea."
       ],
       "actions": [
         {
-          "title": "Poner el ID de Google Analytics en Grant Finder",
-          "why": "El sitio ya mide pasos y leads, pero GA4_ID está vacío.",
+          "title": "Crear Google Analytics y pasarle el ID a Claude",
+          "why": "analytics.google.com > Admin > Crear propiedad > Flujo web con cgmillan1.github.io. Copia el ID que empieza con G- y pásamelo para ponerlo en GA4_ID.",
           "link": "https://analytics.google.com/",
+          "prio": 3
+        },
+        {
+          "title": "Conectar Windsor.ai con Google Analytics",
+          "why": "Es la forma de que Genesis lea las visitas de Grant Finder cada mañana.",
+          "link": "https://claude.ai/settings/connectors",
           "prio": 3
         }
       ]
@@ -320,7 +334,7 @@
     "summary": "Nada caído. 2 apps con datos, 4 sin seguimiento todavía.",
     "say": [
       "Ronda completa: nada caído.",
-      "Sonec necesita a Victor, no código."
+      "Caccer y Petit ya tienen contador, solo falta su base de datos."
     ]
   },
   "deut": {
