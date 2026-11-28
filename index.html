@@ -52,7 +52,8 @@ h2{font-size:22px;margin:26px 0 12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
 .card h3{font-size:18px;margin-bottom:4px}
 .meta{font-size:12.5px;color:var(--muted);margin-bottom:10px}
-.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);margin:0 6px 6px 0}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);margin:0 6px 6px 0;white-space:nowrap}
+.row .pill{margin:0;flex:none}
 .pill.hot{background:#f472b622;border-color:#f472b666;color:#fbcfe8}
 .pill.ok{background:#4ade8022;border-color:#4ade8066;color:#bbf7d0}
 .pill.wait{background:#facc1522;border-color:#facc1566;color:#fef08a}
@@ -264,7 +265,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin:30px 0 10px}
   <div class="card">
     <h3>Ya hecho</h3>
     <div class="row"><div><b>Tablero "Oficina · Tablero"</b><small>Notion · cada pedido con oficina, agente, estado y tu OK</small></div><span class="pill ok">listo</span></div>
-    <div class="row"><div><b>Skill "Recepción"</b><small>Reparte los pedidos entre tus oficinas y los anota en el tablero</small></div><span class="pill wait">guárdala desde la tarjeta</span></div>
+    <div class="row"><div><b>Skill "Recepción"</b><small>Reparte los pedidos entre tus oficinas y los anota en el tablero</small></div><span class="pill wait">guárdala</span></div>
     <div class="row"><div><b>Análisis en Reel Insights</b><small>Notion · los 5 reels a fondo</small></div><span class="pill ok">listo</span></div>
   </div>
   <div class="card">
