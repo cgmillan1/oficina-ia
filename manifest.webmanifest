@@ -1,7 +1,7 @@
 {
-  "name": "Oficina IA · Research",
+  "name": "Oficina de Cristian",
   "short_name": "Oficina IA",
-  "description": "Research de oficinas 3D de agentes IA con Claude y el plan para mejorar tu setup.",
+  "description": "Tus apps como personitas 3D que avisan cuando necesitan algo.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

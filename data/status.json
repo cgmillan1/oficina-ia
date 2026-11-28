@@ -1,0 +1,89 @@
+{
+  "updated": "2026-11-28T14:30:00-07:00",
+  "by": "Genesis (primera revisión manual)",
+  "note": "Este archivo es público: solo lleva estados generales. Los detalles de seguridad quedan en Supabase.",
+  "apps": [
+    {
+      "id": "cplus", "name": "C Plus", "role": "App de contratistas de C Plus LLC",
+      "color": "#f2a33a", "body": "#1f2326", "mark": "C+", "prop": "hardhat",
+      "site": "https://cgmillan1.github.io/cplus/", "admin": "https://cgmillan1.github.io/cplus/admin.html",
+      "data": "https://supabase.com/dashboard/project/dnzkjpehpgtwluadhdje",
+      "tracking": true, "health": "warn", "usage7": 77, "usagePrev7": 0, "lastActivityDays": 0,
+      "say": ["77 clics esta semana, el último hoy.", "Tengo 2 ajustes de seguridad pendientes, nada urgente."],
+      "actions": [
+        {"title": "Activar protección de contraseñas filtradas", "why": "Un clic en Supabase > Auth > Providers > Email. Bloquea contraseñas que ya se filtraron.", "link": "https://supabase.com/dashboard/project/dnzkjpehpgtwluadhdje/auth/providers", "prio": 2}
+      ]
+    },
+    {
+      "id": "sonec", "name": "Sonec", "role": "App cliente/contratista de Victor",
+      "color": "#3b7be8", "body": "#14233f", "mark": "S", "prop": "hammer",
+      "site": "https://cgmillan1.github.io/sonec/", "admin": "https://cgmillan1.github.io/sonec/admin.html",
+      "data": "https://supabase.com/dashboard/project/zeavzcpsyvcoeghknomm",
+      "tracking": true, "health": "warn", "usage7": 0, "usagePrev7": 0, "lastActivityDays": 7,
+      "say": ["Nadie me abrió en 7 días.", "El seguimiento está listo, solo falta que Victor me use."],
+      "actions": [
+        {"title": "Escribirle a Victor para que use la app", "why": "Sonec tiene clientes reales pero cero uso registrado desde que se instaló el seguimiento.", "link": "https://cgmillan1.github.io/sonec/admin.html", "prio": 1,
+         "msg": "Hola Victor, ¿cómo vas? Ya está lista la app de Sonec con el avance de tus proyectos. ¿Te parece si esta semana subimos el próximo proyecto juntos? Te toma 10 minutos y tus clientes pueden ver pagos, materiales y fotos desde su celular."},
+        {"title": "Activar protección de contraseñas filtradas", "why": "Un clic en Supabase > Auth.", "link": "https://supabase.com/dashboard/project/zeavzcpsyvcoeghknomm/auth/providers", "prio": 2}
+      ]
+    },
+    {
+      "id": "caccer", "name": "Caccer", "role": "Sitio y panel de autos de Santi",
+      "color": "#e03a3a", "body": "#2a1112", "mark": "CM", "prop": "car",
+      "site": "https://cgmillan1.github.io/caccer-motorsports/", "admin": "https://cgmillan1.github.io/caccer-motorsports/santi/",
+      "tracking": false, "health": "unk", "usage7": null, "lastActivityDays": null,
+      "say": ["No sé si alguien ve los autos.", "Conéctame y te digo qué auto miran más."],
+      "actions": [
+        {"title": "Conectar seguimiento a Caccer", "why": "Saber qué autos ven y cuántos tocan el botón de Instagram.", "link": "https://cgmillan1.github.io/caccer-motorsports/", "prio": 3}
+      ]
+    },
+    {
+      "id": "petit", "name": "Petit Atelier", "role": "Renta de decoración de Karol",
+      "color": "#f4a7c1", "body": "#4a2a36", "mark": "PA", "prop": "balloons",
+      "site": "https://cgmillan1.github.io/petit-atelier-events/",
+      "tracking": false, "health": "unk", "usage7": null, "lastActivityDays": null,
+      "say": ["Mi base de datos todavía no está conectada.", "Las reservas viven solo en el navegador."],
+      "actions": [
+        {"title": "Conectar la base de datos de Petit Atelier", "why": "Sin base de datos, las reservas y el seguimiento no le llegan a Karol.", "link": "https://cgmillan1.github.io/petit-atelier-events/", "prio": 2}
+      ]
+    },
+    {
+      "id": "circl", "name": "Circl", "role": "Tu app de eventos cercanos",
+      "color": "#1fb8a6", "body": "#0f3833", "mark": "◎", "prop": "pin",
+      "tracking": false, "health": "build", "usage7": null, "lastActivityDays": 0,
+      "say": ["¡Estoy en construcción!", "Pon el seguimiento desde el día uno."],
+      "actions": []
+    },
+    {
+      "id": "grants", "name": "Grant Finder", "role": "Buscador de ayudas para compradores",
+      "color": "#3f9a62", "body": "#12301f", "mark": "G", "prop": "house",
+      "site": "https://cgmillan1.github.io/Grants4you/",
+      "tracking": false, "health": "unk", "usage7": null, "lastActivityDays": null,
+      "say": ["Tengo el código de Google Analytics vacío.", "Ponme un ID y te cuento cuántos leads llegan."],
+      "actions": [
+        {"title": "Poner el ID de Google Analytics en Grant Finder", "why": "El sitio ya mide pasos y leads, pero GA4_ID está vacío.", "link": "https://analytics.google.com/", "prio": 3}
+      ]
+    }
+  ],
+  "genesis": {"summary": "Nada caído. 2 apps con datos, 4 sin seguimiento todavía.", "say": ["Ronda completa: nada caído.", "Sonec necesita a Victor, no código."]},
+  "deut": {
+    "deadlines": [
+      {"date": "2026-12-31", "title": "Cierra el año: junta recibos de gastos de negocio"},
+      {"date": "2027-01-15", "title": "Último pago estimado de impuestos de 2026 (IRS)"},
+      {"date": "2027-01-31", "title": "1099 a contratistas (confirma la fecha con tu contador)"},
+      {"date": "2027-04-15", "title": "Declaración de 2026"}
+    ],
+    "say": ["Faltan semanas para el pago del 15 de enero.", "Recordatorios, no asesoría fiscal."]
+  },
+  "apoc": {
+    "updated": "2026-11-28",
+    "ideas": [
+      {"app": "Sonec", "text": "Un aviso automático al cliente cuando se sube una foto nueva: hace que vuelvan a abrir la app."},
+      {"app": "C Plus", "text": "Resumen semanal por correo para Sebastian con proyectos atrasados."},
+      {"app": "Caccer", "text": "Botón 'Avísame si baja el precio' en cada auto."},
+      {"app": "Petit Atelier", "text": "Guardar el diseño de la fiesta y mandarlo por WhatsApp antes de reservar."},
+      {"app": "Grant Finder", "text": "Mostrar cuántas familias encontraron ayuda este mes."}
+    ],
+    "say": ["Tengo 5 ideas nuevas.", "La mejor: avisos de fotos en Sonec."]
+  }
+}
