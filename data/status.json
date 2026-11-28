@@ -1,6 +1,6 @@
 {
   "updated": "2026-11-28T14:30:00-07:00",
-  "by": "Genesis (primera revisión manual)",
+  "by": "Genesis (revisión manual, Google Analytics encendido)",
   "note": "Este archivo es público: solo lleva estados generales. Los detalles de seguridad quedan en Supabase.",
   "apps": [
     {
@@ -228,28 +228,23 @@
       "prop": "car",
       "site": "https://cgmillan1.github.io/caccer-motorsports/",
       "admin": "https://cgmillan1.github.io/caccer-motorsports/santi/",
-      "tracking": false,
-      "health": "unk",
+      "tracking": true,
+      "health": "ok",
       "usage7": null,
-      "lastActivityDays": null,
+      "lastActivityDays": 0,
       "say": [
-        "Ya tengo el contador instalado, solo falta el ID de Google Analytics.",
-        "Cuando me conectes te digo qué auto miran más."
+        "¡Ya estoy conectado a Google Analytics!",
+        "Desde mañana te digo qué auto miran más y quién toca Instagram."
       ],
       "actions": [
         {
-          "title": "Crear una sola propiedad de Google Analytics para todos tus sitios",
-          "why": "analytics.google.com > Admin > Crear propiedad 'Apps de Cristian' > flujo web con https://cgmillan1.github.io. Pasale a Claude el ID que empieza con G- y lo pone en Caccer, Petit Atelier y Grant Finder.",
-          "link": "https://analytics.google.com/",
-          "prio": 2
-        },
-        {
-          "title": "Autorizar Google Analytics en Windsor.ai",
-          "why": "Así Genesis lee las visitas cada mañana. Pedile a Claude el link de autorización y elegí la propiedad 'Apps de Cristian'.",
-          "link": "https://onboard.windsor.ai/",
-          "prio": 2
+          "title": "Agregar una línea de privacidad sobre el contador",
+          "why": "Decir en la página de privacidad (inglés y español) que se mide qué pantallas y botones se usan, sin datos personales, con Google Analytics.",
+          "prio": 3,
+          "link": "https://github.com/cgmillan1/caccer-motorsports"
         }
-      ]
+      ],
+      "usagePrev7": null
     },
     {
       "id": "petit",
@@ -260,35 +255,30 @@
       "mark": "PA",
       "prop": "balloons",
       "site": "https://cgmillan1.github.io/petit-atelier-events/",
-      "tracking": false,
-      "health": "unk",
+      "tracking": true,
+      "health": "ok",
       "usage7": null,
-      "lastActivityDays": null,
+      "lastActivityDays": 0,
       "say": [
-        "Mi contador ya está instalado, falta el ID de Google Analytics.",
+        "Ya cuento las visitas con Google Analytics.",
         "Igual necesito base de datos para que las reservas le lleguen a Karol."
       ],
       "actions": [
-        {
-          "title": "Crear una sola propiedad de Google Analytics para todos tus sitios",
-          "why": "analytics.google.com > Admin > Crear propiedad 'Apps de Cristian' > flujo web con https://cgmillan1.github.io. Pasale a Claude el ID que empieza con G- y lo pone en Caccer, Petit Atelier y Grant Finder.",
-          "link": "https://analytics.google.com/",
-          "prio": 2
-        },
-        {
-          "title": "Autorizar Google Analytics en Windsor.ai",
-          "why": "Así Genesis lee las visitas cada mañana. Pedile a Claude el link de autorización y elegí la propiedad 'Apps de Cristian'.",
-          "link": "https://onboard.windsor.ai/",
-          "prio": 2
-        },
         {
           "title": "Crear la base de datos de Petit Atelier en la cuenta de Karol",
           "why": "Sin base de datos las reservas se quedan en el navegador del cliente. Seguir 'Going live' del README.",
           "link": "https://github.com/cgmillan1/petit-atelier-events#going-live-about-30-minutes",
           "prio": 3,
           "msg": "Hola Karol, para que las reservas de tu página te lleguen de verdad necesito que crees una cuenta gratis en supabase.com con el correo de Petit Atelier y me invites (Organization, Team, Invite). Te toma 5 minutos y yo hago el resto."
+        },
+        {
+          "title": "Agregar una línea de privacidad sobre el contador",
+          "why": "Decir en la página de privacidad (inglés y español) que se mide qué pantallas y botones se usan, sin datos personales, con Google Analytics.",
+          "prio": 3,
+          "link": "https://cgmillan1.github.io/petit-atelier-events/privacy.html"
         }
-      ]
+      ],
+      "usagePrev7": null
     },
     {
       "id": "circl",
@@ -317,35 +307,23 @@
       "mark": "G",
       "prop": "house",
       "site": "https://cgmillan1.github.io/Grants4you/",
-      "tracking": false,
-      "health": "unk",
+      "tracking": true,
+      "health": "ok",
       "usage7": null,
-      "lastActivityDays": null,
+      "lastActivityDays": 0,
       "say": [
-        "Ya mido pasos y leads, solo falta el ID de Google Analytics.",
-        "Con Windsor.ai, Genesis va a ver cuántos leads llegan."
+        "Google Analytics encendido: ya mido pasos y leads.",
+        "Mañana te digo cuántas familias empezaron a buscar ayuda."
       ],
-      "actions": [
-        {
-          "title": "Crear una sola propiedad de Google Analytics para todos tus sitios",
-          "why": "analytics.google.com > Admin > Crear propiedad 'Apps de Cristian' > flujo web con https://cgmillan1.github.io. Pasale a Claude el ID que empieza con G- y lo pone en Caccer, Petit Atelier y Grant Finder.",
-          "link": "https://analytics.google.com/",
-          "prio": 2
-        },
-        {
-          "title": "Autorizar Google Analytics en Windsor.ai",
-          "why": "Así Genesis lee las visitas cada mañana. Pedile a Claude el link de autorización y elegí la propiedad 'Apps de Cristian'.",
-          "link": "https://onboard.windsor.ai/",
-          "prio": 2
-        }
-      ]
+      "actions": [],
+      "usagePrev7": null
     }
   ],
   "genesis": {
-    "summary": "Nada caído. 2 apps con datos, 4 sin seguimiento todavía.",
+    "summary": "Nada caído. 5 apps con seguimiento; Circl en construcción.",
     "say": [
       "Ronda completa: nada caído.",
-      "Con un solo ID de Google Analytics se encienden 3 apps."
+      "Caccer, Petit Atelier y Grant Finder ya cuentan visitas."
     ]
   },
   "deut": {
