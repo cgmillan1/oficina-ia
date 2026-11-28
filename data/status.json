@@ -240,7 +240,7 @@
         {
           "title": "Pedirle a Santi que te invite a su Supabase",
           "why": "Así Genesis puede leer el uso cada mañana. En Supabase: Organization > Team > Invite, con tu correo, rol Developer o Read-only. Es gratis.",
-          "link": "https://supabase.com/dashboard/org/_/team",
+          "link": "https://supabase.com/dashboard",
           "prio": 2,
           "msg": "Hola Santi, ¿me puedes invitar a tu proyecto de Supabase de Caccer? Es para revisar cada mañana que la página de los autos esté funcionando y ver cuáles autos miran más. Entras a supabase.com, Organization, Team, Invite, y pones mi correo. ¡Gracias!"
         },
