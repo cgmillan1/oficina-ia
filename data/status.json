@@ -236,14 +236,7 @@
         "¡Ya estoy conectado a Google Analytics!",
         "Desde mañana te digo qué auto miran más y quién toca Instagram."
       ],
-      "actions": [
-        {
-          "title": "Agregar una línea de privacidad sobre el contador",
-          "why": "Decir en la página de privacidad (inglés y español) que se mide qué pantallas y botones se usan, sin datos personales, con Google Analytics.",
-          "prio": 3,
-          "link": "https://github.com/cgmillan1/caccer-motorsports"
-        }
-      ],
+      "actions": [],
       "usagePrev7": null
     },
     {
@@ -270,12 +263,6 @@
           "link": "https://github.com/cgmillan1/petit-atelier-events#going-live-about-30-minutes",
           "prio": 3,
           "msg": "Hola Karol, para que las reservas de tu página te lleguen de verdad necesito que crees una cuenta gratis en supabase.com con el correo de Petit Atelier y me invites (Organization, Team, Invite). Te toma 5 minutos y yo hago el resto."
-        },
-        {
-          "title": "Agregar una línea de privacidad sobre el contador",
-          "why": "Decir en la página de privacidad (inglés y español) que se mide qué pantallas y botones se usan, sin datos personales, con Google Analytics.",
-          "prio": 3,
-          "link": "https://cgmillan1.github.io/petit-atelier-events/privacy.html"
         }
       ],
       "usagePrev7": null
