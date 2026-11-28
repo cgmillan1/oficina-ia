@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Oficina IA · Research</title>
+<meta name="description" content="Research de oficinas 3D de agentes IA con Claude y el plan para mejorar tu setup.">
+<meta name="theme-color" content="#0b1020">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Oficina IA">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1020; --panel:#121a33; --panel2:#18213f; --line:#26305a;
+  --text:#e8ecf8; --muted:#97a0c3; --blue:#60a5fa; --pink:#f472b6; --yellow:#facc15;
+  --green:#4ade80; --red:#f87171; --purple:#a78bfa;
+  --safe-b:env(safe-area-inset-bottom); --safe-t:env(safe-area-inset-top);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,sans-serif;padding-top:var(--safe-t);padding-bottom:calc(76px + var(--safe-b));-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.15}
+a{color:var(--blue)}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+section{display:none;animation:in .35s ease}
+section.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* hero */
+.hero{position:relative;padding:28px 0 18px;overflow:hidden}
+.ring{position:relative;width:220px;height:220px;margin:6px auto 18px}
+.ring .core{position:absolute;inset:80px;border-radius:50%;background:radial-gradient(circle,#bae6fd,#38bdf8 45%,#0b1020 75%);box-shadow:0 0 50px #38bdf8aa;animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.12);box-shadow:0 0 80px #38bdf8}}
+.ring .room{position:absolute;width:46px;height:46px;border-radius:10px;left:87px;top:87px;transform:rotate(var(--a)) translate(82px) rotate(calc(-1*var(--a))) rotateX(55deg) rotateZ(45deg);box-shadow:0 6px 0 #0006}
+.ring .orbit{position:absolute;inset:0;animation:spin 30s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:center}
+.hero h1{font-size:34px;text-align:center;margin:6px 0 10px}
+.hero h1 b{color:var(--blue)}
+.hero p{color:var(--muted);text-align:center;max-width:520px;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font:700 24px "Space Grotesk";color:var(--yellow)}
+.stat span{font-size:12px;color:var(--muted)}
+
+h2{font-size:22px;margin:26px 0 12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.card h3{font-size:18px;margin-bottom:4px}
+.meta{font-size:12.5px;color:var(--muted);margin-bottom:10px}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);margin:0 6px 6px 0}
+.pill.hot{background:#f472b622;border-color:#f472b666;color:#fbcfe8}
+.pill.ok{background:#4ade8022;border-color:#4ade8066;color:#bbf7d0}
+.pill.wait{background:#facc1522;border-color:#facc1566;color:#fef08a}
+dl{display:grid;grid-template-columns:92px 1fr;gap:6px 10px;font-size:14px}
+dt{color:var(--muted);font-weight:600}
+.cap{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.cap span{background:#0007;border:1px solid #fff2;border-radius:8px;padding:2px 8px;font-weight:600;font-size:13px}
+.cap span.k{background:#fff;color:#0b1020}
+.cap span.b{color:var(--blue)}
+.cap span.p{background:var(--pink);color:#fff}
+
+/* storyboard mini frames */
+.story{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scroll-snap-type:x mandatory}
+.frame{flex:0 0 96px;height:170px;border-radius:12px;position:relative;overflow:hidden;scroll-snap-align:start;border:1px solid #fff1}
+.frame i{position:absolute;left:6px;bottom:6px;right:6px;font:600 10px/1.2 Inter;color:#fff;text-shadow:0 1px 3px #000}
+.f-real{background:linear-gradient(180deg,#000 0 18%,#3b2a1e 18% 70%,#000 70%)}
+.f-real:after{content:"POV";position:absolute;top:6px;left:0;right:0;text-align:center;font:700 11px Georgia,serif;color:#fff}
+.f-iso{background:radial-gradient(circle at 50% 55%,#7dd3fc 0 8%,transparent 9%),conic-gradient(from 0deg at 50% 55%,#ef4444,#f59e0b,#3b82f6,#a855f7,#22c55e,#ec4899,#ef4444);}
+.f-iso:before{content:"";position:absolute;inset:22%;border-radius:50%;background:#0b1020cc}
+.f-white{background:linear-gradient(160deg,#f8fafc,#dbeafe 60%,#fbcfe8)}
+.f-white i{color:#0b1020;text-shadow:none}
+.f-night{background:linear-gradient(160deg,#1e1b4b,#0f172a)}
+.f-voxel{background:#050505;box-shadow:inset 0 0 0 2px #22d3ee,inset 0 0 0 6px #050505,inset 0 0 0 8px #f472b6}
+.f-end{background:linear-gradient(160deg,#111827,#1f2937)}
+.f-end:after{content:"LINK IN BIO";position:absolute;top:44%;left:10%;right:10%;text-align:center;background:#ef4444;color:#fff;font:700 10px Inter;border-radius:999px;padding:4px 0}
+.f-ui{background:linear-gradient(160deg,#111a33,#1e1b4b)}
+.f-ui:before{content:"";position:absolute;left:12%;right:12%;top:20%;height:46%;border-radius:8px;background:#ffffff14;border:1px solid #fff3}
+.f-orb{background:#0b1020}
+.f-orb:before{content:"";position:absolute;left:30%;top:34%;width:40%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e9d5ff,#a855f7 60%,#4c1d95);box-shadow:0 0 24px #a855f7}
+
+.go{display:inline-block;margin-top:10px;font-weight:600;text-decoration:none}
+ol.steps,ul.list{padding-left:20px}
+ol.steps li,ul.list li{margin:8px 0}
+.formula{counter-reset:f;display:grid;gap:10px}
+.formula div{counter-increment:f;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 12px 12px 50px;position:relative}
+.formula div:before{content:counter(f);position:absolute;left:12px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#0b1020;font:700 14px/26px "Space Grotesk";text-align:center}
+.formula b{display:block}
+.formula span{color:var(--muted);font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row small{color:var(--muted);display:block}
+
+/* tab bar */
+nav{position:fixed;left:0;right:0;bottom:0;background:#0b1020ee;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + var(--safe-b));z-index:9}
+nav button{flex:1;background:none;border:0;color:var(--muted);font:600 11px Inter;padding:6px 0;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+nav button svg{width:22px;height:22px}
+nav button.on{color:var(--text);background:var(--panel)}
+.install{display:none;background:linear-gradient(90deg,#1e3a8a,#6d28d9);border-radius:14px;padding:12px 14px;margin:14px 0;font-size:14px}
+.install b{display:block}
+footer{color:var(--muted);font-size:12px;text-align:center;margin:30px 0 10px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="install" id="install"><b>Instálala en tu iPhone</b>Toca Compartir y luego "Agregar a pantalla de inicio".</div>
+
+<!-- RESUMEN -->
+<section id="resumen" class="on">
+  <div class="hero">
+    <div class="ring" aria-hidden="true">
+      <div class="orbit">
+        <div class="room" style="--a:0deg;background:#ef4444"></div>
+        <div class="room" style="--a:60deg;background:#f59e0b"></div>
+        <div class="room" style="--a:120deg;background:#3b82f6"></div>
+        <div class="room" style="--a:180deg;background:#a855f7"></div>
+        <div class="room" style="--a:240deg;background:#22c55e"></div>
+        <div class="room" style="--a:300deg;background:#ec4899"></div>
+      </div>
+      <div class="core"></div>
+    </div>
+    <div class="kicker">Research · 28 nov 2026</div>
+    <h1>Oficinas <b>3D</b> de agentes IA</h1>
+    <p>Qué muestran los reels más vistos sobre oficinas de agentes con Claude, cómo están hechos y qué cambiamos en tu setup.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b>22</b><span>reels revisados</span></div>
+    <div class="stat"><b>5</b><span>vistos a fondo</span></div>
+    <div class="stat"><b>2</b><span>cosas ya hechas</span></div>
+  </div>
+
+  <h2>Lo que todos repiten</h2>
+  <div class="card">
+    <ol class="steps">
+      <li><b>Empieza por lo que te roba tiempo.</b> Un agente por tarea, cada uno con una skill que tiene tus precios y tu tono.</li>
+      <li><b>Un gerente reparte, tú solo apruebas.</b> Nada importante sale sin tu OK.</li>
+      <li><b>Una memoria compartida</b> para que los agentes no se pisen.</li>
+      <li><b>Avisos</b> cuando un agente te necesita.</li>
+      <li><b>Conectores</b> para lo diario (correo, calendario, archivos) y MCP propios para lo demás.</li>
+      <li><b>El 3D es la vista, no el sistema.</b> Son plugins gratis que muestran tus sesiones de Claude Code como personajes.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- REELS -->
+<section id="reels">
+  <h2>Los 5 reels, cuadro por cuadro</h2>
+
+  <article class="card">
+    <h3>"My AI agents have a better office than me"</h3>
+    <div class="meta">@bexruz.khamidullaev · 62 s · 9:16</div>
+    <span class="pill hot">6.700 likes</span><span class="pill hot">5.533 comentarios</span>
+    <div class="story">
+      <div class="frame f-real"><i>Vista aérea de noche</i></div>
+      <div class="frame f-real"><i>Dron baja a la oficina</i></div>
+      <div class="frame f-real"><i>Primera persona por cada cuarto</i></div>
+      <div class="frame f-real"><i>Recepción "AGENT OFFICE"</i></div>
+    </div>
+    <dl>
+      <dt>Texto</dt><dd>Uno solo, fijo arriba, serif blanca gruesa: "POV: your AI agents have a better office than you".</dd>
+      <dt>Voz</dt><dd>Ninguna. Música épica (de Oppenheimer).</dd>
+      <dt>Imagen</dt><dd>Grabación de pantalla de su app "AI Agent Office": panel de stats a la izquierda, chat de agentes a la derecha, oficina 3D realista y cálida en el centro.</dd>
+      <dt>Animación</dt><dd>Cámara lenta de dron y luego caminando en primera persona. Sin cortes rápidos.</dd>
+      <dt>Gancho</dt><dd>"Una parte es real" y "Comenta OFFICE". Por eso tiene casi tantos comentarios como likes.</dd>
+    </dl>
+    <a class="go" href="https://www.instagram.com/p/DfJiHrmipzE/" target="_blank" rel="noopener">Ver en Instagram →</a>
+  </article>
+
+  <article class="card">
+    <h3>"I built an office for my AI agents"</h3>
+    <div class="meta">@bexruz.khamidullaev · 63 s · mismo video en dos formatos</div>
+    <span class="pill hot">16:9 · 6.942 likes</span><span class="pill">9:16 · 198 likes</span>
+    <div class="story">
+      <div class="frame f-iso"><i>"MY AI OFFICE"</i></div>
+      <div class="frame f-iso"><i>"8 TEAMS · 31 AGENTS"</i></div>
+      <div class="frame f-ui"><i>Equipo Creative: conectores y 7 skills</i></div>
+      <div class="frame f-orb"><i>Orden por voz: "edita los 3 clips"</i></div>
+      <div class="frame f-ui"><i>Tablero con botón Approve</i></div>
+      <div class="frame f-end"><i>Cierre a YouTube</i></div>
+    </div>
+    <div class="cap"><span>Hi!</span><span>8</span><span class="b">teams,</span><span>31</span><span class="k">agents,</span><span>shares</span><span>one</span><span class="b">brain.</span></div>
+    <dl>
+      <dt>Voz</dt><dd>Narrador IA en primera persona: la oficina se presenta sola.</dd>
+      <dt>Subtítulos</dt><dd>Palabra por palabra en pastillas oscuras. La palabra clave va en blanco, azul o rosa.</dd>
+      <dt>Estilo 3D</dt><dd>Isométrico low-poly. Cuartos de colores en anillo alrededor de una fuente de luz, el "cerebro compartido". Fondo azul marino.</dd>
+      <dt>Muestra</dt><dd>El equipo Creative está conectado a Drive, CapCut, Canva y Slack, con skills de cortes, subtítulos, miniaturas, hooks, revisión de marca y música. Research escanea GitHub y Social programa los posts.</dd>
+      <dt>Lección</dt><dd>Aquí el horizontal le ganó al vertical por mucho. Vale probar los dos.</dd>
+    </dl>
+    <a class="go" href="https://www.instagram.com/p/DeV1fyFiA8A/" target="_blank" rel="noopener">Ver versión 16:9 →</a> ·
+    <a class="go" href="https://www.instagram.com/p/DeQv9RaiNj9/" target="_blank" rel="noopener">Ver versión 9:16 →</a>
+  </article>
+
+  <article class="card">
+    <h3>Agent Floor</h3>
+    <div class="meta">@opensource_vibecoding · 25 s · 9:16 · música rap</div>
+    <div class="story">
+      <div class="frame f-white"><i>Título "Agent Floor"</i></div>
+      <div class="frame f-white"><i>Un personaje y un escritorio por agente</i></div>
+      <div class="frame f-white"><i>Toca a alguien: estado en vivo</i></div>
+      <div class="frame f-night"><i>Turno de día y de noche</i></div>
+      <div class="frame f-end" style="background:#0b1020"><i>npm i -g agent-floor</i></div>
+    </div>
+    <dl>
+      <dt>Estilo</dt><dd>Blanco y pastel, limpio, tipo demo de producto.</dd>
+      <dt>Texto</dt><dd>Una frase corta en pastilla blanca por escena. No tiene voz.</dd>
+      <dt>Animación</dt><dd>Zooms suaves, tarjeta de estado al tocar y cambio de día a noche.</dd>
+      <dt>Cierre</dt><dd>Open source, funciona con Claude Code, Codex y Cursor.</dd>
+    </dl>
+    <a class="go" href="https://www.instagram.com/p/DeYzLHfi62T/" target="_blank" rel="noopener">Ver en Instagram →</a>
+  </article>
+
+  <article class="card">
+    <h3>"La Nave": agencia 3D con 30 agentes</h3>
+    <div class="meta">@ojitodigital · 92 s · 9:16 · voz en español de España</div>
+    <div class="story">
+      <div class="frame f-voxel"><i>"ZONA 01 · LA NAVE"</i></div>
+      <div class="frame f-voxel"><i>Puente de Mando</i></div>
+      <div class="frame f-voxel"><i>Sala de Máquinas: Claude, Gemini, OpenAI</i></div>
+      <div class="frame f-voxel"><i>Biblioteca: memoria compartida</i></div>
+      <div class="frame f-voxel"><i>Estudio de podcast "ON AIR"</i></div>
+    </div>
+    <dl>
+      <dt>Estilo</dt><dd>Personajes voxel tipo Minecraft sobre fondo negro, zonas con bordes neón y etiquetas tipo HUD.</dd>
+      <dt>Subtítulos</dt><dd>Mayúsculas condensadas en blanco y amarillo, con la palabra clave en color.</dd>
+      <dt>Recorrido</dt><dd>La cámara pasa por cada departamento: dirección, anuncios, clientes, Hollywood 3D, auditoría y memoria.</dd>
+      <dt>Oferta</dt><dd>Esquema gratis más una plantilla para tus primeros 3 agentes. Cierra preguntando qué departamento montarías primero.</dd>
+    </dl>
+    <a class="go" href="https://www.instagram.com/p/DgDZmzKxujT/" target="_blank" rel="noopener">Ver en Instagram →</a>
+  </article>
+</section>
+
+<!-- FORMULA -->
+<section id="formula">
+  <h2>La fórmula para tu reel</h2>
+  <p style="color:var(--muted);margin-bottom:14px">Para tus canales de IA (no va con tu marca de bienes raíces). 9:16, de 45 a 60 segundos.</p>
+  <div class="formula">
+    <div><b>Gancho (0 a 3 s)</b><span>Vista aérea de tu oficina con un texto grande: "MI OFICINA DE IA". La palabra IA en color.</span></div>
+    <div><b>La oficina habla</b><span>Voz en primera persona (ElevenLabs): "Hola, soy la IA que maneja los negocios de Cristian".</span></div>
+    <div><b>Los números</b><span>"7 oficinas, 1 recepción, 1 memoria". Texto grande, un dato por corte.</span></div>
+    <div><b>Zoom a una oficina</b><span>Por ejemplo Bienes raíces o Monito del Cronómetro: sus conectores y sus skills en un panel.</span></div>
+    <div><b>Demo real con tu voz</b><span>Das una orden y los agentes caminan a sus escritorios.</span></div>
+    <div><b>El botón Approve</b><span>"Nada sale sin mi OK." Así se gana confianza.</span></div>
+    <div><b>CTA</b><span>"Comenta OFICINA" o "el proceso completo, en YouTube". Pastilla de color al final.</span></div>
+  </div>
+  <h2>Estilo visual: elige uno</h2>
+  <div class="card">
+    <div class="row"><div><b>Realista y cálido</b><small>Bekhruz · cinematográfico, sin voz</small></div><span class="pill">más caro de hacer</span></div>
+    <div class="row"><div><b>Isométrico de colores</b><small>Bekhruz · con narrador y subtítulos</small></div><span class="pill hot">el que más funcionó</span></div>
+    <div class="row"><div><b>Blanco limpio</b><small>Agent Floor · demo de producto</small></div><span class="pill">rápido</span></div>
+    <div class="row"><div><b>Voxel neón</b><small>La Nave · divertido, en español</small></div><span class="pill">bueno para Monito</span></div>
+  </div>
+</section>
+
+<!-- SETUP -->
+<section id="setup">
+  <h2>Tu setup de Claude</h2>
+  <div class="card">
+    <h3>Ya hecho</h3>
+    <div class="row"><div><b>Tablero "Oficina · Tablero"</b><small>Notion · cada pedido con oficina, agente, estado y tu OK</small></div><span class="pill ok">listo</span></div>
+    <div class="row"><div><b>Skill "Recepción"</b><small>Reparte los pedidos entre tus oficinas y los anota en el tablero</small></div><span class="pill wait">guárdala desde la tarjeta</span></div>
+    <div class="row"><div><b>Análisis en Reel Insights</b><small>Notion · los 5 reels a fondo</small></div><span class="pill ok">listo</span></div>
+  </div>
+  <div class="card">
+    <h3>Espera tu OK</h3>
+    <div class="row"><div><b>Apagar duplicados</b><small>grill-me y grilling (x2), frontend-design (x2), design-system (x2), social-media-skills (106 sin uso)</small></div><span class="pill wait">tu OK</span></div>
+    <div class="row"><div><b>Conectores rotos</b><small>Cotality, ElevenLabs Agents, ThunderPhone, uxkin, Vercel, Arcads. 8b falla del lado de ellos: se puede quitar.</small></div><span class="pill wait">tu OK</span></div>
+    <div class="row"><div><b>Oficina 3D en tu Mac</b><small>Elige un estilo y reviso el plugin antes de instalarlo</small></div><span class="pill wait">tu elección</span></div>
+  </div>
+  <div class="card">
+    <h3>Tus oficinas</h3>
+    <span class="pill">Bienes raíces</span><span class="pill">Apps de clientes</span><span class="pill">Prospección</span><span class="pill">Monito del Cronómetro</span><span class="pill">Whisper Past Midnight</span><span class="pill">Casa y dinero</span><span class="pill">Mi setup</span>
+  </div>
+</section>
+
+<footer>Hecho con Claude para Cristian · 28 nov 2026</footer>
+</div>
+
+<nav>
+  <button class="on" data-t="resumen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Resumen</button>
+  <button data-t="reels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M10 9l5 3-5 3z"/></svg>Reels</button>
+  <button data-t="formula"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"/></svg>Fórmula</button>
+  <button data-t="setup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-2.9 1.2V21a2 2 0 11-4 0v-.1A1.7 1.7 0 009 19.4a1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.7 1.7 0 004.6 15a1.7 1.7 0 00-1.6-1H3a2 2 0 110-4h.1A1.7 1.7 0 004.6 9a1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1A1.7 1.7 0 009 4.6 1.7 1.7 0 0010 3.1V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Mi setup</button>
+</nav>
+
+<script>
+const btns=document.querySelectorAll('nav button');
+function show(t){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));btns.forEach(b=>b.classList.toggle('on',b.dataset.t===t));window.scrollTo(0,0);try{history.replaceState(null,'','#'+t)}catch(e){}}
+btns.forEach(b=>b.addEventListener('click',()=>show(b.dataset.t)));
+const h=location.hash.slice(1);if(['resumen','reels','formula','setup'].includes(h))show(h);
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+if(ios&&!standalone)document.getElementById('install').style.display='block';
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
