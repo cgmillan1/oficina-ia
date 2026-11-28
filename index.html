@@ -136,6 +136,46 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin:30px 0 10px}
 .btn.main{background:var(--blue);border-color:var(--blue);color:#0b1020}
 .btn:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
 @media(max-width:860px){.ofgrid{grid-template-columns:minmax(0,1fr)}.fig3d{height:56vh}}
+
+/* tarjetas clicables y cola */
+button.stat{font:inherit;color:inherit;cursor:pointer;transition:transform .15s,border-color .15s}
+button.stat:hover{transform:translateY(-2px)}
+button.stat.on{border-color:var(--yellow);background:var(--panel2)}
+button.stat span:after{content:" ›";opacity:.6}
+.tag3d.dim{opacity:.3}
+.qlist{display:grid;gap:8px;margin-top:10px}
+.qrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;width:100%;min-height:56px;padding:8px 10px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;cursor:pointer}
+.qrow.sel{border-color:var(--yellow)}
+.qrow small{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qrow .go{font-size:22px;color:var(--muted)}
+.logo{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 15px "Space Grotesk";color:#fff;border:3px solid #ffffffcc;text-shadow:0 1px 2px #0006}
+.logo.big{width:64px;height:64px;font-size:22px}
+/* ficha de app */
+#ficha{padding-bottom:20px}
+.fhead{background:linear-gradient(160deg,color-mix(in srgb,var(--brand) 55%,#0b1020),#0b1020 85%);padding:14px 0 18px;border-bottom:1px solid var(--line)}
+.fin{max-width:720px;margin:0 auto;padding:0 18px}
+.back{background:#0006;border:1px solid #fff3;color:#fff;font:600 14px Inter;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.fid{display:flex;gap:14px;align-items:center;margin:16px 0 10px}
+.fid h1{font-size:30px}.fid p{color:#ffffffcc;font-size:14px}
+.fstate{display:inline-flex;align-items:center;gap:8px;background:#0007;border-radius:999px;padding:6px 12px;font-weight:600;font-size:13px}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0 4px}
+.btn.big{min-height:52px;justify-content:center;font-size:15px;border-radius:14px}
+#ficha h4{font:700 15px "Space Grotesk";margin:20px 0 8px;color:var(--muted)}
+.rows{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:2px 14px}
+.rows .r{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--line);font-size:14px}
+.rows .r:first-child{border-top:0}
+.rows .r b{white-space:nowrap}
+.muted{color:var(--muted)}.okc{color:var(--green)}.badc{color:var(--red)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.kpi span{display:block;font-size:12px;color:var(--muted)}
+.kpi b{display:block;font:700 19px "Space Grotesk";margin-top:2px}
+.kpi small{color:var(--muted);font-size:12px}
+.bars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:120px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 10px 22px;position:relative}
+.bars div{height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.bars i{display:block;background:var(--blue);border-radius:4px 4px 0 0;min-height:2px}
+.bars em{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:10px;font-style:normal;color:var(--muted)}
+@media(min-width:620px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -151,6 +191,9 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin:30px 0 10px}
   </div>
  </div>
 </section>
+
+<!-- FICHA DE APP (la llena office.js) -->
+<section id="ficha"></section>
 
 <!-- ACCIONES -->
 <section id="acciones">
@@ -333,7 +376,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin:30px 0 10px}
 </section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="office.js?v=1"></script>
+<script src="office.js?v=2"></script>
 <footer>Hecho con Claude para Cristian · 28 nov 2026</footer>
 </div>
 

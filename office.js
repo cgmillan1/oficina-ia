@@ -1,14 +1,16 @@
 /* Oficina 3D: cada app es una personita que actua segun su seguimiento.
-   Datos: data/status.json (lo escriben Genesis, Apocalipsis y Deuteronomio en sus rondas programadas).
-   Modos: working (escribe en su escritorio), alert (de pie con "!"), sleeping (Zzz), nodata (con un enchufe y "?"),
-   building (martillando), celebrating (salta). Genesis hace rondas por las salas y se queda donde hay problemas. */
+   Datos: data/status.json (lo escriben Genesis, Apocalipsis y Deuteronomio en su ronda diaria).
+   Modos: working, alert, sleeping, nodata, building, celebrating. Genesis hace rondas.
+   Tocar una tarjeta de arriba lleva la camara a esas apps. Tocar una personita abre su ficha (#app-<id>). */
 (function () {
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const safeUrl = (u) => (typeof u === 'string' && /^https:\/\//.test(u) ? u : null);
   const COLORS = { ok: '#4ade80', warn: '#facc15', bad: '#f87171', unk: '#97a0c3', build: '#60a5fa' };
-  const MODE_TXT = { working: 'Trabajando', alert: 'Necesita atención', sleeping: 'Sin uso', nodata: 'Sin seguimiento', building: 'En construcción', celebrating: '¡Más uso que la semana pasada!' };
+  const MODE_TXT = { working: 'Trabajando', alert: 'Necesita atención', sleeping: 'Sin uso reciente', nodata: 'Sin seguimiento', building: 'En construcción', celebrating: 'Más uso que la semana pasada', patrol: 'Haciendo rondas', idea: 'Con ideas nuevas' };
+  const HEALTH_TXT = { ok: 'Sana', warn: 'Revisar', bad: 'Urgente', unk: 'Sin datos', build: 'En construcción' };
   const NOW = new Date();
+  const daysTo = (d) => Math.ceil((new Date(d + 'T12:00:00-07:00') - NOW) / 864e5);
 
   /* ---------- inteligencia: de los datos al comportamiento ---------- */
   function modeFor(a) {
@@ -19,57 +21,73 @@
     if (a.usage7 > 0 && a.usagePrev7 > 0 && a.usage7 >= a.usagePrev7 * 1.3) return 'celebrating';
     return 'working';
   }
-  function daysTo(d) { return Math.ceil((new Date(d + 'T12:00:00-07:00') - NOW) / 864e5); }
+  const modeTxt = (a) => (a.mode === 'working' && (a.health === 'warn' || a.health === 'bad') ? 'Trabajando, con avisos' : MODE_TXT[a.mode] || '');
+  const group = (a) => (a.mode === 'nodata' ? 'nodata' : a.mode === 'alert' || a.mode === 'sleeping' || a.health === 'warn' || a.health === 'bad' ? 'help' : 'ok');
 
   function buildCast(st) {
     const apps = st.apps.map((a) => Object.assign({}, a, { mode: modeFor(a) }));
-    const sick = apps.filter((a) => a.mode === 'alert' || a.mode === 'sleeping' || a.health === 'warn');
     const next = (st.deut.deadlines || []).map((d) => Object.assign({ days: daysTo(d.date) }, d)).filter((d) => d.days >= 0).sort((x, y) => x.days - y.days);
-    const genesis = { id: 'genesis', name: 'Genesis', role: 'Health check de todas tus apps', color: '#fff6dc', body: '#e8b931', mark: '✦', prop: 'halo',
-      health: apps.some((a) => a.health === 'bad') ? 'bad' : sick.length ? 'warn' : 'ok', mode: 'patrol', say: st.genesis.say || [], summary: st.genesis.summary,
+    const genesis = { id: 'genesis', name: 'Genesis', role: 'Health check de todas tus apps', color: '#fff6dc', body: '#e8b931', mark: '✦', prop: 'halo', bible: true,
+      health: apps.some((a) => a.health === 'bad') ? 'bad' : apps.some((a) => group(a) === 'help') ? 'warn' : 'ok', mode: 'patrol', say: st.genesis.say || [], summary: st.genesis.summary,
       actions: apps.flatMap((a) => (a.actions || []).map((x) => Object.assign({ app: a.name }, x))).sort((x, y) => (x.prio || 9) - (y.prio || 9)) };
-    const deut = { id: 'deut', name: 'Deuteronomio', role: 'Taxes: fechas y qué guardar', color: '#2e7d5b', body: '#173f2f', mark: '§', prop: 'book',
+    const deut = { id: 'deut', name: 'Deuteronomio', role: 'Taxes: fechas y qué guardar', color: '#2e7d5b', body: '#173f2f', mark: '§', prop: 'book', bible: true,
       health: next[0] && next[0].days <= 30 ? 'warn' : 'ok', mode: next[0] && next[0].days <= 30 ? 'alert' : 'working', deadlines: next,
       say: [next[0] ? 'Faltan ' + next[0].days + ' días: ' + next[0].title.toLowerCase() + '.' : 'Sin fechas cerca.'].concat(st.deut.say || []), actions: [] };
-    const apoc = { id: 'apoc', name: 'Apocalipsis', role: 'Ideas de mejora para tus apps', color: '#ff6b4a', body: '#4a1d14', mark: 'Ω', prop: 'bulb',
+    const apoc = { id: 'apoc', name: 'Apocalipsis', role: 'Ideas de mejora para tus apps', color: '#ff6b4a', body: '#4a1d14', mark: 'Ω', prop: 'bulb', bible: true,
       health: 'ok', mode: (st.apoc.ideas || []).length ? 'idea' : 'working', ideas: st.apoc.ideas || [], say: st.apoc.say || [], actions: [] };
     return { apps, bible: [genesis, deut, apoc], all: [genesis, deut, apoc].concat(apps) };
   }
 
-  /* ---------- paneles ---------- */
-  let cast = null, selected = null;
+  let cast = null, selected = null, view = null;
+
+  /* ---------- resumen y grupos ---------- */
+  const GROUPS = { ok: ['trabajando', '#4ade80', 'Trabajando bien'], help: ['piden atención', '#facc15', 'Necesitan ayuda'], nodata: ['sin seguimiento', '#97a0c3', 'Sin seguimiento todavía'] };
   function renderSummary(st) {
-    const c = { trabajando: 0, atencion: 0, sinDatos: 0 };
-    cast.apps.forEach((a) => { if (a.mode === 'nodata') c.sinDatos++; else if (a.mode === 'alert' || a.mode === 'sleeping' || a.health === 'warn') c.atencion++; else c.trabajando++; });
-    $('#ofTitle').textContent = cast.bible[0].health === 'bad' ? 'Algo está caído' : c.atencion ? c.atencion + ' apps piden un vistazo, nada caído' : 'Todo en orden';
-    $('#ofStats').innerHTML = [['trabajando', c.trabajando, '#4ade80'], ['piden atención', c.atencion, '#facc15'], ['sin seguimiento', c.sinDatos, '#97a0c3']]
-      .map(([t, n, col]) => `<div class="stat"><b style="color:${col}">${n}</b><span>${t}</span></div>`).join('');
-    const d = new Date(st.updated);
-    $('#ofUpdated').textContent = 'Última ronda: ' + d.toLocaleString('es', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + ' · ' + st.by;
+    const n = { ok: 0, help: 0, nodata: 0 };
+    cast.apps.forEach((a) => n[group(a)]++);
+    $('#ofTitle').textContent = cast.bible[0].health === 'bad' ? 'Algo está caído' : n.help ? n.help + ' apps piden un vistazo, nada caído' : 'Todo en orden';
+    $('#ofStats').innerHTML = Object.entries(GROUPS).map(([k, [t, col]]) =>
+      `<button class="stat" data-group="${k}" aria-label="Ver ${t}"><b style="color:${col}">${n[k]}</b><span>${t}</span></button>`).join('');
+    $('#ofUpdated').textContent = 'Última ronda: ' + new Date(st.updated).toLocaleString('es', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + ' · ' + st.by;
   }
+  let queue = [], qi = 0;
+  function openGroup(k) {
+    queue = cast.apps.filter((a) => group(a) === k);
+    qi = 0;
+    document.querySelectorAll('#ofStats .stat').forEach((b) => b.classList.toggle('on', b.dataset.group === k));
+    if (view) view.highlight(queue.map((a) => a.id));
+    const [, col, title] = GROUPS[k];
+    $('#ofCard').hidden = false;
+    $('#ofCard').innerHTML = `<div class="who"><span class="dot" style="background:${col}"></span>${esc(title)} (${queue.length})</div>
+      <h3>${queue.length ? 'Toca una para ver su ficha' : 'Ninguna por ahora'}</h3>
+      <div class="qlist">${queue.map((a, i) => `<button class="qrow${i ? '' : ' sel'}" data-open="${a.id}" data-i="${i}"><span class="logo" style="background:${esc(a.color)}">${esc(a.mark)}</span>
+        <span><b>${esc(a.name)}</b><small>${esc(modeTxt(a))} · ${esc((a.say || [])[0] || '')}</small></span><span class="go">›</span></button>`).join('')}</div>
+      <div class="btns">${queue.length > 1 ? '<button class="btn main" id="qNext">Siguiente en la oficina</button>' : ''}<button class="btn" id="qAll">Ver todas</button></div>`;
+    if (queue[0] && view) view.focus(queue[0].id);
+    if (innerWidth < 860) $('#ofFig').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function clearGroup() {
+    document.querySelectorAll('#ofStats .stat').forEach((b) => b.classList.remove('on'));
+    if (view) { view.highlight(null); view.overview(); }
+    showCard('genesis');
+  }
+
+  /* ---------- tarjeta lateral ---------- */
   function showCard(id) {
-    selected = id;
     const a = cast.all.find((x) => x.id === id);
     if (!a) return;
-    const health = a.health || 'unk';
     let extra = '';
     if (a.id === 'deut') extra = `<ul class="mini">${a.deadlines.map((d) => `<li><b>${esc(new Date(d.date + 'T12:00:00').toLocaleDateString('es', { day: 'numeric', month: 'short' }))}</b> · en ${d.days} días · ${esc(d.title)}</li>`).join('')}</ul><p class="fine">Recordatorios generales del IRS, no asesoría fiscal.</p>`;
     if (a.id === 'apoc') extra = `<ul class="mini">${a.ideas.map((i) => `<li><b>${esc(i.app)}</b> · ${esc(i.text)}</li>`).join('')}</ul>`;
-    if (a.id === 'genesis') extra = `<p>${esc(a.summary)}</p>`;
-    const usage = a.usage7 != null ? `<dt>Uso 7 días</dt><dd>${esc(a.usage7)} clics</dd>` : '';
-    const last = a.lastActivityDays != null ? `<dt>Última actividad</dt><dd>${a.lastActivityDays === 0 ? 'hoy' : 'hace ' + esc(a.lastActivityDays) + ' días'}</dd>` : '';
-    const links = [['Abrir admin', a.admin], ['Ver sitio', a.site], ['Datos', a.data]].filter(([, u]) => safeUrl(u))
-      .map(([t, u], i) => `<a class="btn${i ? '' : ' main'}" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join('');
-    const acts = (a.actions || []).slice(0, a.id === 'genesis' ? 6 : 3).map(actionHtml).join('');
-    $('#ofCard').innerHTML = `<div class="who"><span class="dot" style="background:${COLORS[health] || COLORS.unk}"></span>${esc(MODE_TXT[a.mode] || (a.id === 'genesis' ? 'Haciendo rondas' : 'Activo'))}</div>
-      <h3>${esc(a.name)}</h3><div class="meta">${esc(a.role)}</div>
-      <p class="quote">“${esc((a.say || [])[0] || '')}”</p>
-      ${usage || last ? `<dl>${usage}${last}</dl>` : ''}${extra}
-      ${acts ? `<h4>Qué hacer</h4>${acts}` : ''}
-      ${links ? `<div class="btns">${links}</div>` : ''}`;
+    if (a.id === 'genesis') extra = `<p>${esc(a.summary)}</p><div class="qlist">${cast.apps.map((x) => `<button class="qrow" data-open="${x.id}"><span class="logo" style="background:${esc(x.color)}">${esc(x.mark)}</span><span><b>${esc(x.name)}</b><small>${esc(modeTxt(x))}</small></span><span class="dot" style="background:${COLORS[x.health] || COLORS.unk}"></span></button>`).join('')}</div>`;
+    $('#ofCard').innerHTML = `<div class="who"><span class="dot" style="background:${COLORS[a.health] || COLORS.unk}"></span>${esc(MODE_TXT[a.mode] || '')}</div>
+      <h3>${esc(a.name)}</h3><div class="meta">${esc(a.role)}</div><p class="quote">“${esc((a.say || [])[0] || '')}”</p>${extra}
+      ${a.id === 'genesis' && a.actions.length ? '<div class="btns"><button class="btn main" id="toActs">Ver qué hacer (' + a.actions.length + ')</button></div>' : ''}`;
     $('#ofCard').hidden = false;
   }
-  function actionHtml(x, i) {
+
+  /* ---------- acciones ---------- */
+  function actionHtml(x) {
     const link = safeUrl(x.link);
     return `<div class="act"><b>${x.app ? esc(x.app) + ': ' : ''}${esc(x.title)}</b><small>${esc(x.why)}</small>
       <div class="btns">${link ? `<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Ir</a>` : ''}${x.msg ? `<button class="btn copy" data-msg="${esc(x.msg)}">Copiar mensaje</button>` : ''}</div></div>`;
@@ -78,17 +96,94 @@
     const all = cast.bible[0].actions;
     $('#acciones-list').innerHTML = all.length ? all.map(actionHtml).join('') : '<p>Nada pendiente.</p>';
   }
+
+  /* ---------- ficha de cada app (#app-<id>) ---------- */
+  function sections(on) {
+    document.querySelectorAll('section').forEach((s) => s.classList.toggle('on', s.id === on));
+    document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.t === (on === 'ficha' ? 'oficina' : on)));
+  }
+  function openApp(id) {
+    const a = cast.all.find((x) => x.id === id);
+    if (!a) return;
+    if (a.bible) { closeApp(); selected = id; showCard(id); if (view) view.focus(id); return; }
+    selected = id;
+    const hi = cast.apps.filter((x) => group(x) === 'help');
+    const pos = hi.findIndex((x) => x.id === id);
+    const nextHelp = hi.length ? hi[(pos + 1) % hi.length] : null;
+    const trend = a.usage7 != null && a.usagePrev7 != null ? (a.usagePrev7 === 0 ? (a.usage7 > 0 ? 'Nuevo esta semana' : 'Sin cambio') : Math.round((a.usage7 / a.usagePrev7 - 1) * 100) + '% vs semana anterior') : '';
+    const kpi = (t, v, s) => `<div class="kpi"><span>${t}</span><b>${v}</b>${s ? `<small>${s}</small>` : ''}</div>`;
+    const daily = Array.isArray(a.daily) && a.daily.length ? a.daily : null;
+    const max = daily ? Math.max(1, ...daily.map((d) => +d.n || 0)) : 1;
+    const bars = daily ? `<div class="bars" role="img" aria-label="Uso por día, últimos ${daily.length} días">${daily.map((d) => `<div><i style="height:${Math.max(2, Math.round(((+d.n || 0) / max) * 100))}%"></i><em>${esc(String(d.d).slice(-2))}</em></div>`).join('')}</div>` : '';
+    const top = Array.isArray(a.topEvents) && a.topEvents.length ? `<h4>Lo más usado</h4><div class="rows">${a.topEvents.map((e) => `<div class="r"><span>${esc(e.label || e.event)}</span><b>${esc(e.n)}</b></div>`).join('')}</div>` : '';
+    const links = [['Abrir admin', a.admin, 'admin'], ['Ver website', a.site, 'site'], ['Base de datos', a.data, 'data']].filter(([, u]) => safeUrl(u));
+    const live = links.filter(([, , k]) => k !== 'data');
+    $('#ficha').innerHTML = `<div class="fhead" style="--brand:${esc(a.color)}">
+        <div class="fin">
+          <button class="back" id="fBack" aria-label="Volver a la oficina">‹ Oficina</button>
+          <div class="fid"><span class="logo big" style="background:${esc(a.color)}">${esc(a.mark)}</span><div><h1>${esc(a.name)}</h1><p>${esc(a.role)}</p></div></div>
+          <div class="fstate"><span class="dot" style="background:${COLORS[a.health] || COLORS.unk}"></span>${esc(modeTxt(a))}</div>
+          <p class="quote">“${esc((a.say || []).join(' '))}”</p>
+        </div>
+      </div>
+      <div class="wrap">
+        <div class="links">${links.map(([t, u], i) => `<a class="btn big${i ? '' : ' main'}" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join('') || '<p class="fine">Todavía no tiene website ni admin publicados.</p>'}</div>
+        <h4>Revisión en vivo</h4>
+        <div class="rows" id="live">${live.map(([, u, k]) => `<div class="r" data-u="${esc(u)}"><span>${k === 'admin' ? 'Admin' : 'Website'}</span><b class="muted">revisando…</b></div>`).join('') || '<div class="r"><span>Sin páginas para revisar</span><b class="muted">·</b></div>'}</div>
+        <h4>Cómo está</h4>
+        <div class="kpis">
+          ${kpi('Salud', HEALTH_TXT[a.health] || 'Sin datos')}
+          ${kpi('Uso 7 días', a.usage7 != null ? esc(a.usage7) + ' clics' : 'Sin medir', trend)}
+          ${kpi('Última actividad', a.lastActivityDays == null ? 'Sin datos' : a.lastActivityDays === 0 ? 'Hoy' : 'Hace ' + esc(a.lastActivityDays) + ' días')}
+          ${kpi('Seguimiento', a.tracking ? 'Instalado' : 'Falta')}
+        </div>
+        ${bars ? `<h4>Uso por día (14 días)</h4>${bars}` : ''}
+        ${top}
+        <h4>Qué necesita</h4>
+        <div class="card">${(a.actions || []).length ? a.actions.map(actionHtml).join('') : '<p>Nada por ahora.</p>'}</div>
+        <div class="btns">${nextHelp && nextHelp.id !== id ? `<button class="btn main" data-open="${nextHelp.id}">Siguiente que necesita ayuda: ${esc(nextHelp.name)} ›</button>` : ''}<button class="btn" id="fBack2">Volver a la oficina</button></div>
+        <p class="fine">Datos de la última ronda de Genesis. La revisión en vivo se hace ahora, desde tu teléfono.</p>
+      </div>`;
+    sections('ficha');
+    try { history.replaceState(null, '', '#app-' + id); } catch (_) {}
+    scrollTo(0, 0);
+    liveCheck();
+  }
+  async function liveCheck() {
+    for (const row of document.querySelectorAll('#live .r[data-u]')) {
+      const out = row.querySelector('b'), t0 = performance.now();
+      try {
+        const u = new URL(row.dataset.u);
+        const same = u.origin === location.origin;
+        const r = await fetch(u.href, same ? { cache: 'no-store' } : { mode: 'no-cors', cache: 'no-store' });
+        const ms = Math.round(performance.now() - t0);
+        const ok = !same || r.ok;
+        out.className = ok ? 'okc' : 'badc';
+        out.textContent = (ok ? 'Abre bien' : 'Error ' + r.status) + ' · ' + ms + ' ms';
+      } catch (_) { out.className = 'badc'; out.textContent = 'No abre'; }
+    }
+  }
+  function closeApp() { sections('oficina'); try { history.replaceState(null, '', '#oficina'); } catch (_) {} }
+
+  /* ---------- clics ---------- */
   document.addEventListener('click', async (e) => {
-    const b = e.target.closest('.copy');
-    if (!b) return;
-    try { await navigator.clipboard.writeText(b.dataset.msg); b.textContent = 'Copiado'; } catch (_) { b.textContent = 'No se pudo copiar'; }
-    setTimeout(() => (b.textContent = 'Copiar mensaje'), 1800);
+    const t = e.target;
+    const copy = t.closest('.copy');
+    if (copy) { try { await navigator.clipboard.writeText(copy.dataset.msg); copy.textContent = 'Copiado'; } catch (_) { copy.textContent = 'No se pudo copiar'; } setTimeout(() => (copy.textContent = 'Copiar mensaje'), 1800); return; }
+    const st = t.closest('#ofStats .stat'); if (st) { st.classList.contains('on') ? clearGroup() : openGroup(st.dataset.group); return; }
+    if (t.closest('#qNext')) { qi = (qi + 1) % queue.length; if (view) view.focus(queue[qi].id); document.querySelectorAll('.qrow').forEach((r) => r.classList.toggle('sel', +r.dataset.i === qi)); return; }
+    if (t.closest('#qAll')) { clearGroup(); return; }
+    if (t.closest('#fBack') || t.closest('#fBack2')) { closeApp(); return; }
+    if (t.closest('#toActs')) { if (window.show) window.show('acciones'); return; }
+    const op = t.closest('[data-open]');
+    if (op) { const id = op.dataset.open; if (view && !document.querySelector('#ficha.on')) view.goTo(id); else openApp(id); }
   });
+  addEventListener('hashchange', () => { const h = location.hash.slice(1); if (cast && h.startsWith('app-')) openApp(h.slice(4)); });
 
   /* ---------- escena 3D isometrica ---------- */
   function scene3d() {
     const fig = $('#ofFig'), cv = $('#ofCanvas');
-    if (!window.THREE) { $('#ofHint').textContent = 'La escena 3D no cargó. Usa la lista de abajo.'; return; }
+    if (!window.THREE) { $('#ofHint').textContent = 'La escena 3D no cargó. Usa la lista.'; return; }
     const T = THREE;
     const R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
     R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.shadowMap.enabled = true;
@@ -100,7 +195,6 @@
     const M = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.7 }, o || {}));
     const box = (w, h, d, c) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), M(c)); m.castShadow = m.receiveShadow = true; return m; };
 
-    // cerebro compartido en el centro
     const core = new T.Mesh(new T.SphereGeometry(1.1, 32, 20), new T.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x38bdf8, emissiveIntensity: 0.9 }));
     core.position.y = 2.4; scene.add(core);
     const coreLight = new T.PointLight(0x38bdf8, 1.2, 14); coreLight.position.y = 2.4; scene.add(coreLight);
@@ -129,13 +223,12 @@
         const h = new T.Mesh(new T.BoxGeometry(0.17, 0.17, 0.17), skin); h.position.y = -0.66; p.add(h); rig.add(p); return p; });
       const head = new T.Mesh(new T.BoxGeometry(0.62, 0.58, 0.58), skin); head.position.y = 1.68; head.castShadow = true; rig.add(head);
       [-0.13, 0.13].forEach((x) => { const e = new T.Mesh(new T.BoxGeometry(0.08, 0.1, 0.02), M(0x0b1020)); e.position.set(x, 1.72, 0.3); rig.add(e); });
-      // accesorio de la marca
       const P = a.prop;
       if (P === 'hardhat') { const hat = new T.Mesh(new T.CylinderGeometry(0.36, 0.42, 0.22, 16), M(0xf2a33a)); hat.position.y = 2.04; rig.add(hat); }
       if (P === 'hammer') { const h = new T.Group(); const st = box(0.06, 0.5, 0.06, 0x8b5a2b); st.position.y = -0.25; const hd = box(0.26, 0.12, 0.12, 0x9aa4b2); hd.position.y = -0.48; h.add(st, hd); h.position.set(0, -0.62, 0.05); arms[1].add(h); }
       if (P === 'car') { const cap = box(0.64, 0.14, 0.64, 0xe03a3a); cap.position.y = 2.02; const bill = box(0.4, 0.04, 0.3, 0xe03a3a); bill.position.set(0, 1.97, 0.42); rig.add(cap, bill); }
-      if (P === 'balloons') { ['#f4a7c1', '#fde68a', '#a5f3fc'].forEach((c, i) => { const b = new T.Mesh(new T.SphereGeometry(0.2, 12, 10), M(c)); b.position.set(-0.7 + i * 0.12, 2.5 + (i % 2) * 0.25, -0.1); rig.add(b);
-        const s = new T.Mesh(new T.CylinderGeometry(0.008, 0.008, 1.2), M(0xffffff)); s.position.set(-0.62, 1.85, -0.05); rig.add(s); }); }
+      if (P === 'balloons') { ['#f4a7c1', '#fde68a', '#a5f3fc'].forEach((c, i) => { const b = new T.Mesh(new T.SphereGeometry(0.2, 12, 10), M(c)); b.position.set(-0.7 + i * 0.12, 2.5 + (i % 2) * 0.25, -0.1); rig.add(b); });
+        const s = new T.Mesh(new T.CylinderGeometry(0.008, 0.008, 1.2), M(0xffffff)); s.position.set(-0.62, 1.85, -0.05); rig.add(s); }
       if (P === 'pin') { const pin = new T.Mesh(new T.ConeGeometry(0.18, 0.4, 16), M(0x1fb8a6)); pin.rotation.x = Math.PI; pin.position.y = 2.35; const top = new T.Mesh(new T.SphereGeometry(0.18, 16, 12), M(0x1fb8a6)); top.position.y = 2.6; rig.add(pin, top); }
       if (P === 'house') { const hs = new T.Group(); const w = box(0.28, 0.22, 0.24, 0xfbfbf2); const r = new T.Mesh(new T.ConeGeometry(0.24, 0.18, 4), M(0x3f9a62)); r.position.y = 0.2; r.rotation.y = Math.PI / 4; hs.add(w, r); hs.position.set(0, -0.78, 0.15); arms[1].add(hs); }
       if (P === 'halo') { const ring = new T.Mesh(new T.TorusGeometry(0.36, 0.05, 8, 32), new T.MeshBasicMaterial({ color: 0xe8b931 })); ring.rotation.x = Math.PI / 2; ring.position.y = 2.2; rig.add(ring); }
@@ -157,48 +250,61 @@
       const scr = new T.Mesh(new T.PlaneGeometry(0.72, 0.42), new T.MeshBasicMaterial({ color: a.color })); scr.position.set(0, 1.12, -1.17); room.add(scr);
       if (a.prop === 'car') { const car = box(0.5, 0.16, 0.24, 0xe03a3a); car.position.set(0.55, 0.9, -0.75); room.add(car); }
       if (a.mode === 'building') { [[-1.2, 0.2], [-1.0, 0.9], [1.2, 0.5]].forEach(([cx, cz], i) => { const c = box(0.5, 0.5, 0.5, 0xc08a4b); c.position.set(cx, 0.25 + (i === 1 ? 0.5 : 0), cz); room.add(c); }); }
+      const ring = new T.Mesh(new T.RingGeometry(1.95, 2.15, 48), new T.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0, side: T.DoubleSide }));
+      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.02; room.add(ring);
       scene.add(room);
       const p = makePerson(a); room.add(p); p.position.set(0, 0, -0.1);
-      p.userData.screen = scr; p.userData.room = room; p.userData.home = new T.Vector3(0, 0, -0.1);
+      Object.assign(p.userData, { screen: scr, room, ring, ang, home: new T.Vector3(0, 0, -0.1) });
       return p;
     }
     const people = [];
     cast.apps.forEach((a, i) => people.push(makeRoom(a, (i / cast.apps.length) * Math.PI * 2)));
-    // los tres del centro
     const centerPos = { genesis: [0, 0, 2.6], deut: [-2.4, 0, -1.4], apoc: [2.4, 0, -1.4] };
     cast.bible.forEach((a) => { const p = makePerson(a); p.position.set(...centerPos[a.id]); p.scale.setScalar(a.id === 'genesis' ? 1.15 : 1); p.userData.home = p.position.clone(); scene.add(p); people.push(p); });
 
-    // sprites de estado
     people.forEach((p) => {
       const m = p.userData.a.mode;
       const ic = m === 'alert' ? sprite('!', '#facc15', 0.7) : m === 'sleeping' ? sprite('z', '#c7d2fe', 0.55) : m === 'nodata' ? sprite('?', '#97a0c3', 0.6) : null;
       if (ic) { ic.position.y = 3.25; p.add(ic); p.userData.icon = ic; }
     });
 
-    // etiquetas y globos
-    const tags = people.map((p) => { const el = document.createElement('button'); el.className = 'tag3d'; el.dataset.id = p.userData.id;
-      el.innerHTML = `<b>${esc(p.userData.a.name)}</b><span>${esc((p.userData.a.say || [])[0] || '')}</span>`; if (!['alert','sleeping','nodata','patrol','idea','celebrating'].includes(p.userData.a.mode)) el.classList.add('quiet'); fig.appendChild(el); return { el, p, n: 0 }; });
-    fig.addEventListener('click', (e) => { const t = e.target.closest('.tag3d'); if (t) showCard(t.dataset.id); });
+    const tags = people.map((p) => { const el = document.createElement('button'); el.className = 'tag3d'; el.dataset.open = p.userData.id;
+      el.innerHTML = `<b>${esc(p.userData.a.name)}</b><span>${esc((p.userData.a.say || [])[0] || '')}</span>`;
+      if (!['alert', 'sleeping', 'nodata', 'patrol', 'idea', 'celebrating'].includes(p.userData.a.mode)) el.classList.add('quiet');
+      fig.appendChild(el); return { el, p, n: 0 }; });
     setInterval(() => tags.forEach((t) => { const s = t.p.userData.a.say || []; if (s.length > 1) { t.n = (t.n + 1) % s.length; t.el.querySelector('span').textContent = s[t.n]; } }), 5000);
 
-    // camara isometrica con giro
-    let yaw = Math.PI / 4, zoom = 1, drag = null, moved = 0;
-    const place = () => { const d = 30; cam.position.set(Math.sin(yaw) * d, d * 0.82, Math.cos(yaw) * d); cam.lookAt(0, 0.8, 0); };
-    const size = () => { const w = fig.clientWidth, h = fig.clientHeight; if (!w || !h) return; const s =(w < 560 ? 12.5 : 9.8) / zoom; R.setSize(w, h, false);
-      cam.left = -s * w / h; cam.right = s * w / h; cam.top = s; cam.bottom = -s; cam.updateProjectionMatrix(); place(); };
-    const ro = new ResizeObserver(size); ro.observe(fig);
+    // camara: gira, se acerca y vuela a una sala
+    const cur = { yaw: Math.PI / 4, zoom: 1, look: new T.Vector3(0, 0.8, 0) }, goal = { yaw: Math.PI / 4, zoom: 1, look: new T.Vector3(0, 0.8, 0) };
+    let drag = null, moved = 0;
+    const sizeNow = () => { const w = fig.clientWidth, h = fig.clientHeight; if (!w || !h) return false; const s = (w < 560 ? 12.5 : 9.8) / cur.zoom;
+      if (cv.width !== Math.round(w * R.getPixelRatio()) || cv.height !== Math.round(h * R.getPixelRatio())) R.setSize(w, h, false);
+      cam.left = -s * w / h; cam.right = s * w / h; cam.top = s; cam.bottom = -s; cam.updateProjectionMatrix(); return true; };
+    const place = () => { const d = 30; cam.position.set(cur.look.x + Math.sin(cur.yaw) * d, cur.look.y + d * 0.82, cur.look.z + Math.cos(cur.yaw) * d); cam.lookAt(cur.look); };
     cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX }; moved = 0; cv.setPointerCapture(e.pointerId); });
-    cv.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x; moved += Math.abs(dx); yaw -= dx * 0.007; drag.x = e.clientX; place(); });
-    cv.addEventListener('wheel', (e) => { e.preventDefault(); zoom = Math.min(2.2, Math.max(0.7, zoom * (e.deltaY > 0 ? 0.92 : 1.08))); size(); }, { passive: false });
+    cv.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x; moved += Math.abs(dx); goal.yaw -= dx * 0.007; cur.yaw = goal.yaw; drag.x = e.clientX; });
+    cv.addEventListener('wheel', (e) => { e.preventDefault(); goal.zoom = Math.min(2.6, Math.max(0.7, goal.zoom * (e.deltaY > 0 ? 0.92 : 1.08))); }, { passive: false });
     const ray = new T.Raycaster(), v2 = new T.Vector2();
     cv.addEventListener('pointerup', (e) => { drag = null; if (moved > 6) return; const r = cv.getBoundingClientRect();
       v2.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, cam);
-      const hit = ray.intersectObjects(people, true)[0]; if (hit) showCard(hit.object.userData.id); });
+      const hit = ray.intersectObjects(people, true)[0]; if (hit) goTo(hit.object.userData.id); });
 
-    // Genesis hace rondas: visita primero las salas con problemas
+    let lit = null;
+    function focus(id) {
+      selected = id;
+      const p = people.find((x) => x.userData.id === id); if (!p) return;
+      const w = new T.Vector3(); p.getWorldPosition(w);
+      goal.look.set(w.x, 0.8, w.z); goal.zoom = innerWidth < 560 ? 1.9 : 1.6;
+      if (p.userData.room) { let a = p.userData.ang; while (a - goal.yaw > Math.PI) a -= Math.PI * 2; while (goal.yaw - a > Math.PI) a += Math.PI * 2; goal.yaw = a; }
+    }
+    let pending = null;
+    function goTo(id) { focus(id); clearTimeout(pending); const a = cast.all.find((x) => x.id === id); pending = setTimeout(() => openApp(id), a && a.bible ? 0 : 700); }
+    function overview() { goal.look.set(0, 0.8, 0); goal.zoom = 1; selected = null; }
+    function highlight(ids) { lit = ids; tags.forEach((t) => t.el.classList.toggle('dim', !!ids && !ids.includes(t.p.userData.id))); }
+    view = { focus, overview, highlight, goTo };
+
     const gen = people.find((p) => p.userData.id === 'genesis');
-    const order = people.filter((p) => p.userData.room).sort((x, y) => {
-      const w = (p) => ({ alert: 0, sleeping: 1 }[p.userData.a.mode] ?? (p.userData.a.health === 'warn' ? 2 : 3)); return w(x) - w(y); });
+    const order = people.filter((p) => p.userData.room).sort((x, y) => { const w = (p) => ({ alert: 0, sleeping: 1 }[p.userData.a.mode] ?? (p.userData.a.health === 'warn' ? 2 : 3)); return w(x) - w(y); });
     let stop = -1, stopUntil = 0, target = gen.userData.home.clone();
     const tmp = new T.Vector3();
     function nextStop(t) {
@@ -213,28 +319,32 @@
     (function loop(ms) {
       requestAnimationFrame(loop);
       const t = ms / 1000, dt = Math.min(0.05, t - last); last = t;
+      if (!sizeNow()) return; // la oficina esta oculta (ficha u otra pestaña)
+      const k = calm ? 1 : Math.min(1, dt * 4);
+      cur.yaw += (goal.yaw - cur.yaw) * k; cur.zoom += (goal.zoom - cur.zoom) * k; cur.look.lerp(goal.look, k);
+      place();
       core.scale.setScalar(1 + Math.sin(t * 2) * 0.05);
       people.forEach((p, i) => {
-        const u = p.userData, m = u.a.mode, sel = u.id === selected;
+        const u = p.userData, m = u.a.mode, sel = u.id === selected, on = !!lit && lit.includes(u.id);
         u.halo.position.y = 2.75 + Math.sin(t * 2 + i) * 0.06; u.halo.rotation.z = t;
-        if (calm) return;
-        const [la, ra] = u.arms;
-        if (m === 'working' || m === 'idea') { u.rig.position.y = -0.18; la.rotation.x = -1.1 + Math.sin(t * 14 + i) * 0.15; ra.rotation.x = -1.1 + Math.sin(t * 14 + i + 1.5) * 0.15; if (u.screen) u.screen.material.color.setHSL(((t * 0.05) + i * 0.1) % 1, 0.55, 0.6); }
-        if (m === 'alert') { u.rig.position.y = Math.abs(Math.sin(t * 6)) * 0.12; ra.rotation.x = -2.6 + Math.sin(t * 8) * 0.3; la.rotation.x = 0; }
-        if (m === 'sleeping') { u.rig.position.y = -0.18; u.head.rotation.x = 0.45; la.rotation.x = -1.3; ra.rotation.x = -1.3; if (u.icon) { u.icon.position.y = 3.1 + ((t * 0.5) % 1) * 0.6; u.icon.material.opacity = 1 - ((t * 0.5) % 1); } if (u.screen) u.screen.material.color.set('#1e2440'); }
-        if (m === 'nodata') { u.rig.rotation.y = Math.sin(t * 0.8 + i) * 0.5; la.rotation.z = 0.2; }
-        if (m === 'building') { ra.rotation.x = -1.6 + Math.sin(t * 9) * 0.9; }
-        if (m === 'celebrating') { u.rig.position.y = Math.abs(Math.sin(t * 5)) * 0.4; u.rig.rotation.y = t * 2; la.rotation.z = 2.6; ra.rotation.z = -2.6; }
-        if (u.icon && m !== 'sleeping') u.icon.position.y = 3.25 + Math.sin(t * 3) * 0.08;
-        if (u.bulb) { u.bulb.material.color.setHSL(0.14, 1, 0.6 + Math.sin(t * 4) * 0.15); u.rig.position.y = 0.25 + Math.sin(t * 1.5) * 0.15; }
-        if (u.id === 'deut' && m === 'alert') { ra.rotation.x = -1.2 + Math.sin(t * 10) * 0.25; }
-        if (sel && m !== 'celebrating') u.rig.rotation.y = Math.sin(t * 3) * 0.25;
-        // globo sobre la cabeza
+        if (u.ring) u.ring.material.opacity = sel ? 0.9 : on ? 0.45 + Math.sin(t * 4) * 0.25 : 0;
+        if (!calm) {
+          const [la, ra] = u.arms;
+          if (m === 'working' || m === 'idea') { u.rig.position.y = -0.18; la.rotation.x = -1.1 + Math.sin(t * 14 + i) * 0.15; ra.rotation.x = -1.1 + Math.sin(t * 14 + i + 1.5) * 0.15; if (u.screen) u.screen.material.color.setHSL(((t * 0.05) + i * 0.1) % 1, 0.55, 0.6); }
+          if (m === 'alert') { u.rig.position.y = Math.abs(Math.sin(t * 6)) * 0.12; ra.rotation.x = -2.6 + Math.sin(t * 8) * 0.3; la.rotation.x = 0; }
+          if (m === 'sleeping') { u.rig.position.y = -0.18; u.head.rotation.x = 0.45; la.rotation.x = -1.3; ra.rotation.x = -1.3; if (u.icon) { u.icon.position.y = 3.1 + ((t * 0.5) % 1) * 0.6; u.icon.material.opacity = 1 - ((t * 0.5) % 1); } if (u.screen) u.screen.material.color.set('#1e2440'); }
+          if (m === 'nodata') { u.rig.rotation.y = Math.sin(t * 0.8 + i) * 0.5; la.rotation.z = 0.2; }
+          if (m === 'building') { ra.rotation.x = -1.6 + Math.sin(t * 9) * 0.9; }
+          if (m === 'celebrating') { u.rig.position.y = Math.abs(Math.sin(t * 5)) * 0.4; u.rig.rotation.y = t * 2; la.rotation.z = 2.6; ra.rotation.z = -2.6; }
+          if (u.icon && m !== 'sleeping') u.icon.position.y = 3.25 + Math.sin(t * 3) * 0.08;
+          if (u.bulb) { u.bulb.material.color.setHSL(0.14, 1, 0.6 + Math.sin(t * 4) * 0.15); u.rig.position.y = 0.25 + Math.sin(t * 1.5) * 0.15; }
+          if (u.id === 'deut' && m === 'alert') ra.rotation.x = -1.2 + Math.sin(t * 10) * 0.25;
+          if ((sel || on) && m !== 'celebrating' && m !== 'nodata') u.rig.rotation.y = Math.sin(t * 3) * 0.25;
+        }
         const tg = tags[i]; v3.set(0, 3.6, 0); p.localToWorld(v3); v3.project(cam);
         tg.el.style.transform = `translate(${(v3.x * 0.5 + 0.5) * fig.clientWidth}px,${(-v3.y * 0.5 + 0.5) * fig.clientHeight}px) translate(-50%,-100%)`;
         tg.el.classList.toggle('sel', sel);
       });
-      // patrulla de Genesis
       if (!calm && gen) {
         const pos = gen.position, d = target.clone().sub(pos); d.y = 0; const dist = d.length();
         if (dist > 0.1) { d.normalize(); pos.addScaledVector(d, Math.min(dist, dt * 2.6)); gen.rotation.y = Math.atan2(d.x, d.z);
@@ -248,6 +358,8 @@
   /* ---------- arranque ---------- */
   fetch('data/status.json', { cache: 'no-store' }).then((r) => r.json()).then((st) => {
     cast = buildCast(st);
-    renderSummary(st); renderActions(); scene3d(); showCard('genesis');
+    renderSummary(st); renderActions(); scene3d();
+    const h = location.hash.slice(1);
+    if (h.startsWith('app-')) openApp(h.slice(4)); else showCard('genesis');
   }).catch(() => { $('#ofTitle').textContent = 'No pude leer el estado de tus apps'; });
 })();
