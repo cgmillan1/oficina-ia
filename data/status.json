@@ -233,22 +233,21 @@
       "usage7": null,
       "lastActivityDays": null,
       "say": [
-        "Ya tengo el contador instalado, me falta la llave de la base de datos de Santi.",
+        "Ya tengo el contador instalado, solo falta el ID de Google Analytics.",
         "Cuando me conectes te digo qué auto miran más."
       ],
       "actions": [
         {
-          "title": "Pedirle a Santi que te invite a su Supabase",
-          "why": "Así Genesis puede leer el uso cada mañana. En Supabase: Organization > Team > Invite, con tu correo, rol Developer o Read-only. Es gratis.",
-          "link": "https://supabase.com/dashboard",
-          "prio": 2,
-          "msg": "Hola Santi, ¿me puedes invitar a tu proyecto de Supabase de Caccer? Es para revisar cada mañana que la página de los autos esté funcionando y ver cuáles autos miran más. Entras a supabase.com, Organization, Team, Invite, y pones mi correo. ¡Gracias!"
+          "title": "Crear una sola propiedad de Google Analytics para todos tus sitios",
+          "why": "analytics.google.com > Admin > Crear propiedad 'Apps de Cristian' > flujo web con https://cgmillan1.github.io. Pasale a Claude el ID que empieza con G- y lo pone en Caccer, Petit Atelier y Grant Finder.",
+          "link": "https://analytics.google.com/",
+          "prio": 2
         },
         {
-          "title": "Activar el contador en el sitio de Caccer",
-          "why": "Correr supabase/migrations/002_insights.sql en el proyecto de Santi y poner la URL y la llave pública en la línea de pulse.js al final de index.html.",
-          "link": "https://github.com/cgmillan1/caccer-motorsports",
-          "prio": 3
+          "title": "Autorizar Google Analytics en Windsor.ai",
+          "why": "Así Genesis lee las visitas cada mañana. Pedile a Claude el link de autorización y elegí la propiedad 'Apps de Cristian'.",
+          "link": "https://onboard.windsor.ai/",
+          "prio": 2
         }
       ]
     },
@@ -266,15 +265,27 @@
       "usage7": null,
       "lastActivityDays": null,
       "say": [
-        "Mi contador ya está instalado, falta crear mi base de datos.",
-        "Sin base de datos, las reservas no le llegan a Karol."
+        "Mi contador ya está instalado, falta el ID de Google Analytics.",
+        "Igual necesito base de datos para que las reservas le lleguen a Karol."
       ],
       "actions": [
         {
+          "title": "Crear una sola propiedad de Google Analytics para todos tus sitios",
+          "why": "analytics.google.com > Admin > Crear propiedad 'Apps de Cristian' > flujo web con https://cgmillan1.github.io. Pasale a Claude el ID que empieza con G- y lo pone en Caccer, Petit Atelier y Grant Finder.",
+          "link": "https://analytics.google.com/",
+          "prio": 2
+        },
+        {
+          "title": "Autorizar Google Analytics en Windsor.ai",
+          "why": "Así Genesis lee las visitas cada mañana. Pedile a Claude el link de autorización y elegí la propiedad 'Apps de Cristian'.",
+          "link": "https://onboard.windsor.ai/",
+          "prio": 2
+        },
+        {
           "title": "Crear la base de datos de Petit Atelier en la cuenta de Karol",
-          "why": "Supabase gratis en una cuenta de Karol (como hiciste con Santi). Luego seguir 'Going live' del README; el paso 6 ya incluye el contador.",
+          "why": "Sin base de datos las reservas se quedan en el navegador del cliente. Seguir 'Going live' del README.",
           "link": "https://github.com/cgmillan1/petit-atelier-events#going-live-about-30-minutes",
-          "prio": 2,
+          "prio": 3,
           "msg": "Hola Karol, para que las reservas de tu página te lleguen de verdad necesito que crees una cuenta gratis en supabase.com con el correo de Petit Atelier y me invites (Organization, Team, Invite). Te toma 5 minutos y yo hago el resto."
         }
       ]
@@ -311,21 +322,21 @@
       "usage7": null,
       "lastActivityDays": null,
       "say": [
-        "Ya mido pasos y leads, pero el ID de Google Analytics está vacío.",
-        "Ponme un ID y conecta Windsor.ai para que Genesis lo lea."
+        "Ya mido pasos y leads, solo falta el ID de Google Analytics.",
+        "Con Windsor.ai, Genesis va a ver cuántos leads llegan."
       ],
       "actions": [
         {
-          "title": "Crear Google Analytics y pasarle el ID a Claude",
-          "why": "analytics.google.com > Admin > Crear propiedad > Flujo web con cgmillan1.github.io. Copia el ID que empieza con G- y pásamelo para ponerlo en GA4_ID.",
+          "title": "Crear una sola propiedad de Google Analytics para todos tus sitios",
+          "why": "analytics.google.com > Admin > Crear propiedad 'Apps de Cristian' > flujo web con https://cgmillan1.github.io. Pasale a Claude el ID que empieza con G- y lo pone en Caccer, Petit Atelier y Grant Finder.",
           "link": "https://analytics.google.com/",
-          "prio": 3
+          "prio": 2
         },
         {
-          "title": "Conectar Windsor.ai con Google Analytics",
-          "why": "Es la forma de que Genesis lea las visitas de Grant Finder cada mañana.",
-          "link": "https://claude.ai/settings/connectors",
-          "prio": 3
+          "title": "Autorizar Google Analytics en Windsor.ai",
+          "why": "Así Genesis lee las visitas cada mañana. Pedile a Claude el link de autorización y elegí la propiedad 'Apps de Cristian'.",
+          "link": "https://onboard.windsor.ai/",
+          "prio": 2
         }
       ]
     }
@@ -334,7 +345,7 @@
     "summary": "Nada caído. 2 apps con datos, 4 sin seguimiento todavía.",
     "say": [
       "Ronda completa: nada caído.",
-      "Caccer y Petit ya tienen contador, solo falta su base de datos."
+      "Con un solo ID de Google Analytics se encienden 3 apps."
     ]
   },
   "deut": {
