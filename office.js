@@ -24,8 +24,17 @@
   const modeTxt = (a) => (a.mode === 'working' && (a.health === 'warn' || a.health === 'bad') ? 'Trabajando, con avisos' : MODE_TXT[a.mode] || '');
   const group = (a) => (a.mode === 'nodata' ? 'nodata' : a.mode === 'alert' || a.mode === 'sleeping' || a.health === 'warn' || a.health === 'bad' ? 'help' : 'ok');
 
+  const ZONES_DEF = [
+    { id: 're', name: 'Bienes raíces', color: '#3f9a62' },
+    { id: 'cl', name: 'Apps de clientes y Obra Digital', color: '#f2a33a' },
+    { id: 'mp', name: 'Mis productos y contenido', color: '#1fb8a6' }];
+  const APP_ZONE = { grants: 're', cplus: 'cl', sonec: 'cl', caccer: 'cl', petit: 'cl', circl: 'mp' };
+  const TASK_ZONE = { oficina: 'center', skills: 'center' };
+  const zoneOfTask = (t) => t.zone || TASK_ZONE[t.id] || (/utah home|casa|real estate|bienes/i.test(t.biz || '') ? 're' : /obra|cliente|c plus|sonec|caccer|petit/i.test(t.biz || '') ? 'cl' : /setup|oficina/i.test(t.biz || '') ? 'center' : 'mp');
   function buildCast(st) {
-    const apps = st.apps.map((a) => Object.assign({}, a, { mode: modeFor(a) }));
+    const zones = (st.zones && st.zones.length ? st.zones : ZONES_DEF).map((z) => Object.assign({}, z));
+    const zid = new Set(zones.map((z) => z.id));
+    const apps = st.apps.map((a) => Object.assign({}, a, { mode: modeFor(a), zone: zid.has(a.zone) ? a.zone : APP_ZONE[a.id] || zones[zones.length - 1].id }));
     const next = (st.deut.deadlines || []).map((d) => Object.assign({ days: daysTo(d.date) }, d)).filter((d) => d.days >= 0).sort((x, y) => x.days - y.days);
     const genesis = { id: 'genesis', name: 'Genesis', role: 'Health check de todas tus apps', color: '#fff6dc', body: '#e8b931', mark: '✦', prop: 'halo', bible: true,
       health: apps.some((a) => a.health === 'bad') ? 'bad' : apps.some((a) => group(a) === 'help') ? 'warn' : 'ok', mode: 'patrol', say: st.genesis.say || [], summary: st.genesis.summary,
@@ -35,9 +44,14 @@
       say: [next[0] ? 'Faltan ' + next[0].days + ' días: ' + next[0].title.toLowerCase() + '.' : 'Sin fechas cerca.'].concat(st.deut.say || []), actions: [] };
     const apoc = { id: 'apoc', name: 'Apocalipsis', role: 'Ideas de mejora para tus apps', color: '#ff6b4a', body: '#4a1d14', mark: 'Ω', prop: 'bulb', bible: true,
       health: 'ok', mode: (st.apoc.ideas || []).length ? 'idea' : 'working', ideas: st.apoc.ideas || [], say: st.apoc.say || [], actions: [] };
-    const tasks = (st.tasks || []).map((t) => Object.assign({ kind: 'task', health: t.lastOk === false ? 'bad' : (t.actions || []).length ? 'warn' : t.last ? 'ok' : 'unk' }, t));
+    const tasks = (st.tasks || []).map((t) => Object.assign({ kind: 'task', health: t.lastOk === false ? 'bad' : (t.actions || []).length ? 'warn' : t.last ? 'ok' : 'unk' }, t)).map((t) => Object.assign(t, { zone: zid.has(t.zone) || t.zone === 'center' ? t.zone : zoneOfTask(t) }));
+    const pv = st.prov || {};
+    const prov = { id: 'prov', name: 'Proverbios', role: 'Tus skills: cuál usar ahora y cuáles sobran', color: '#c4b5fd', body: '#3b2466', mark: 'ℵ', prop: 'scroll', bible: true,
+      health: 'ok', mode: (pv.recs || []).length ? 'idea' : 'working', summary: pv.summary || '', recs: pv.recs || [], used: pv.used || [], off: pv.off || [], stats: pv.stats || null, say: pv.say || ['Te digo qué skill usar para lo que tienes pendiente.'], actions: [] };
     genesis.actions = genesis.actions.concat(tasks.flatMap((t) => (t.actions || []).map((x) => Object.assign({ app: t.name }, x)))).sort((x, y) => (x.prio || 9) - (y.prio || 9));
-    return { apps, tasks, bible: [genesis, deut, apoc], all: [genesis, deut, apoc].concat(apps) };
+    zones.forEach((z) => { z.apps = apps.filter((a) => a.zone === z.id); z.tasks = tasks.filter((t) => t.zone === z.id); });
+    const bible = [genesis, deut, apoc, prov];
+    return { apps, tasks, zones, bible, all: bible.concat(apps) };
   }
 
   let cast = null, selected = null, view = null;
@@ -120,6 +134,7 @@
     scrollTo(0, 0);
   }
   function clearGroup() {
+    zoneOn = null;
     document.querySelectorAll('#ofStats .stat').forEach((b) => b.classList.remove('on'));
     if (view) { view.highlight(null); view.overview(); }
     showCard('genesis');
@@ -132,11 +147,73 @@
     let extra = '';
     if (a.id === 'deut') extra = `<ul class="mini">${a.deadlines.map((d) => `<li><b>${esc(new Date(d.date + 'T12:00:00').toLocaleDateString('es', { day: 'numeric', month: 'short' }))}</b> · en ${d.days} días · ${esc(d.title)}</li>`).join('')}</ul><p class="fine">Recordatorios generales del IRS, no asesoría fiscal.</p>`;
     if (a.id === 'apoc') extra = `<ul class="mini">${a.ideas.map((i) => `<li><b>${esc(i.app)}</b> · ${esc(i.text)}</li>`).join('')}</ul>`;
+    if (a.id === 'prov') extra = `${a.summary ? `<p>${esc(a.summary)}</p>` : ''}${a.recs.length ? `<h4 class="mini-h">Para lo que tienes pendiente</h4><div class="recs">${a.recs.map((r) => `<div class="act"><b>${esc(r.for)}</b><small>Usa <code>${esc(r.skill)}</code>${r.why ? ': ' + esc(r.why) : ''}</small>${r.prompt ? `<div class="btns"><button class="btn copy" data-label="Copiar pedido" data-msg="${esc(r.prompt)}">Copiar pedido</button></div>` : ''}</div>`).join('')}</div>` : ''}
+      ${a.used.length ? `<h4 class="mini-h">Lo que más usaste${a.stats ? ' (' + esc(a.stats) + ')' : ''}</h4><ul class="mini">${a.used.map((u) => `<li><b>${esc(u.skill)}</b> · ${esc(u.n)} ${+u.n === 1 ? 'chat' : 'chats'}</li>`).join('')}</ul>` : ''}
+      ${a.off.length ? `<h4 class="mini-h">Podrías apagar</h4><ul class="mini">${a.off.map((o) => `<li><b>${esc(o.pkg)}</b> · ${esc(o.why)}</li>`).join('')}</ul>` : ''}`;
     if (a.id === 'genesis') extra = `<p>${esc(a.summary)}</p><div class="qlist">${cast.apps.map((x) => `<button class="qrow" data-open="${x.id}"><span class="logo" style="background:${esc(x.color)}">${esc(x.mark)}</span><span><b>${esc(x.name)}</b><small>${esc(modeTxt(x))}</small></span><span class="dot" style="background:${COLORS[x.health] || COLORS.unk}"></span></button>`).join('')}</div>`;
     $('#ofCard').innerHTML = `<div class="who"><span class="dot" style="background:${COLORS[a.health] || COLORS.unk}"></span>${esc(MODE_TXT[a.mode] || '')}</div>
       <h3>${esc(a.name)}</h3><div class="meta">${esc(a.role)}</div><p class="quote">“${esc((a.say || [])[0] || '')}”</p>${extra}
       ${a.id === 'genesis' && a.actions.length ? '<div class="btns"><button class="btn main" id="toActs">Ver qué hacer (' + a.actions.length + ')</button></div>' : ''}`;
     $('#ofCard').hidden = false;
+  }
+
+  /* ---------- zonas ---------- */
+  let zoneOn = null;
+  function openZone(id) {
+    const z = cast.zones.find((x) => x.id === id); if (!z) return;
+    zoneOn = id; selected = null;
+    if (view) { view.zone(id); view.highlight(z.apps.map((a) => a.id).concat(z.tasks.map((t) => t.id))); }
+    const acts = zoneActions(id);
+    $('#ofCard').hidden = false;
+    $('#ofCard').innerHTML = `<div class="who"><span class="dot" style="background:${esc(z.color)}"></span>Zona</div>
+      <h3>${esc(z.name)}</h3><div class="meta">${z.apps.length} ${z.apps.length === 1 ? 'app' : 'apps'} · ${z.tasks.length} ${z.tasks.length === 1 ? 'tarea' : 'tareas'} · ${acts.length} ${acts.length === 1 ? 'cosa' : 'cosas'} por hacer</div>
+      <div class="qlist">${z.apps.map((x) => `<button class="qrow" data-open="${x.id}"><span class="logo" style="background:${esc(x.color)}">${esc(x.mark)}</span><span><b>${esc(x.name)}</b><small>${esc(modeTxt(x))} · ${esc((x.say || [])[0] || '')}</small></span><span class="dot" style="background:${COLORS[x.health] || COLORS.unk}"></span></button>`).join('')}
+      ${z.tasks.map((t) => `<button class="qrow" data-task="${esc(t.id)}"><span class="logo" style="background:${esc(t.color)}">${esc(t.mark)}</span><span><b>${esc(t.name)}</b><small>Robot · ${esc(taskLine(t))}</small></span><span class="dot" style="background:${COLORS[t.health]}"></span></button>`).join('')}</div>
+      ${acts.length ? `<h4 class="mini-h">Qué hacer en esta zona</h4>${acts.slice(0, 4).map(actionHtml).join('')}` : '<p class="fine">Nada pendiente en esta zona.</p>'}
+      <div class="btns"><button class="btn" id="qAll">Ver toda la oficina</button></div>`;
+    document.querySelectorAll('.zchip').forEach((b) => b.setAttribute('aria-pressed', b.dataset.zone === id));
+    renderActions();
+    if (innerWidth < 860) $('#ofCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function zoneActions(id) {
+    const z = cast.zones.find((x) => x.id === id); if (!z) return [];
+    const names = new Set(z.apps.map((a) => a.name).concat(z.tasks.map((t) => t.name)));
+    return cast.bible[0].actions.filter((x) => names.has(x.app));
+  }
+
+  /* ---------- que paso hoy ---------- */
+  function renderToday(st) {
+    const el = $('#ofToday'); if (!el) return;
+    const since = NOW - 26 * 3600e3;
+    const items = cast.tasks.filter((t) => t.last && new Date(t.last) >= since).map((t) => ({ at: new Date(t.last), who: t.name, txt: taskLine(t), ok: t.lastOk !== false, task: t.id }));
+    if (st.updated && new Date(st.updated) >= since) items.push({ at: new Date(st.updated), who: 'Genesis', txt: st.genesis.summary || 'Ronda de salud de tus apps', ok: true });
+    const soon = cast.tasks.filter((t) => t.next && new Date(t.next) > NOW && new Date(t.next) - NOW < 24 * 3600e3).sort((a, b) => new Date(a.next) - new Date(b.next)).slice(0, 2);
+    items.sort((a, b) => b.at - a.at);
+    const hm = (d) => d.toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit' });
+    el.innerHTML = `<b class="th">Qué pasó hoy</b>` + (items.length ? items.map((i) => `<button class="tl"${i.task ? ` data-task="${esc(i.task)}"` : ''}><span class="dot" style="background:${i.ok ? '#4ade80' : '#f87171'}"></span><em>${esc(hm(i.at))}</em><b>${esc(i.who)}</b><span>${esc(i.txt)}</span></button>`).join('') : '<span class="tl">Nada todavía hoy.</span>') +
+      soon.map((t) => `<button class="tl soon" data-task="${esc(t.id)}"><span class="dot" style="background:#60a5fa"></span><em>${esc(when(t.next))}</em><b>${esc(t.name)}</b><span>Próxima corrida</span></button>`).join('');
+  }
+
+  /* ---------- Genesis habla ---------- */
+  function genesisSpeech() {
+    const h = NOW.getHours(), g = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
+    const acts = cast.bible[0].actions;
+    const help = cast.apps.filter((a) => group(a) === 'help').map((a) => a.name);
+    let t = g + ', Cristian. ' + (cast.bible[0].summary || '') + ' ';
+    t += help.length ? 'Piden un vistazo: ' + help.join(', ') + '. ' : 'Todas tus apps están bien. ';
+    if (acts.length) t += 'Lo más importante hoy: ' + acts.slice(0, 3).map((a) => (a.app ? a.app + ', ' : '') + a.title).join('. ') + '. ';
+    const d = cast.bible[1].deadlines[0]; if (d && d.days <= 45) t += 'Deuteronomio te recuerda: faltan ' + d.days + ' días para ' + d.title.toLowerCase() + '. ';
+    const r = cast.bible[3].recs[0]; if (r) t += 'Y Proverbios sugiere usar ' + r.skill.replace(/^[^:]+:/, '').replace(/-/g, ' ') + ' para ' + r.for.toLowerCase() + '.';
+    return t;
+  }
+  let speaking = false;
+  function speakGenesis(btn) {
+    const ss = window.speechSynthesis; if (!ss) return;
+    if (speaking) { ss.cancel(); speaking = false; btn.textContent = '▶ Escuchar a Genesis'; return; }
+    const u = new SpeechSynthesisUtterance(genesisSpeech()); u.lang = 'es-MX'; u.rate = 1.02;
+    const v = ss.getVoices().find((x) => /^es(-|_)(MX|US|419)/i.test(x.lang)) || ss.getVoices().find((x) => /^es/i.test(x.lang)); if (v) u.voice = v;
+    u.onend = u.onerror = () => { speaking = false; btn.textContent = '▶ Escuchar a Genesis'; if (view) view.talk(false); };
+    speaking = true; btn.textContent = '■ Detener'; if (view) view.talk(true); ss.cancel(); ss.speak(u);
   }
 
   /* ---------- acciones ---------- */
@@ -145,9 +222,13 @@
     return `<div class="act"><b>${x.app ? esc(x.app) + ': ' : ''}${esc(x.title)}</b><small>${esc(x.why)}</small>
       <div class="btns">${link ? `<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Ir</a>` : ''}${x.msg ? `<button class="btn copy" data-msg="${esc(x.msg)}">Copiar mensaje</button>` : ''}</div></div>`;
   }
+  let actZone = 'all';
   function renderActions() {
-    const all = cast.bible[0].actions;
-    $('#acciones-list').innerHTML = all.length ? all.map(actionHtml).join('') : '<p>Nada pendiente.</p>';
+    const chips = $('#acciones-zones');
+    if (chips) chips.innerHTML = [['all', 'Todo', '#97a0c3']].concat(cast.zones.map((z) => [z.id, z.name, z.color])).map(([id, n, c]) => { const k = id === 'all' ? cast.bible[0].actions.length : zoneActions(id).length;
+      return `<button class="zchip" data-zfilter="${esc(id)}" aria-pressed="${actZone === id}"><span class="dot" style="background:${esc(c)}"></span>${esc(n)} <em>${k}</em></button>`; }).join('');
+    const all = actZone === 'all' ? cast.bible[0].actions : zoneActions(actZone);
+    $('#acciones-list').innerHTML = all.length ? all.map(actionHtml).join('') : '<p>Nada pendiente aquí.</p>';
   }
 
   /* ---------- ficha de cada app (#app-<id>) ---------- */
@@ -222,7 +303,10 @@
   document.addEventListener('click', async (e) => {
     const t = e.target;
     const copy = t.closest('.copy');
-    if (copy) { try { await navigator.clipboard.writeText(copy.dataset.msg); copy.textContent = 'Copiado'; } catch (_) { copy.textContent = 'No se pudo copiar'; } setTimeout(() => (copy.textContent = 'Copiar mensaje'), 1800); return; }
+    if (copy) { try { await navigator.clipboard.writeText(copy.dataset.msg); copy.textContent = 'Copiado'; } catch (_) { copy.textContent = 'No se pudo copiar'; } setTimeout(() => (copy.textContent = copy.dataset.label || 'Copiar mensaje'), 1800); return; }
+    const zf = t.closest('[data-zfilter]'); if (zf) { actZone = zf.dataset.zfilter; renderActions(); return; }
+    const zt = t.closest('[data-zone]'); if (zt) { zoneOn === zt.dataset.zone ? clearGroup() : openZone(zt.dataset.zone); return; }
+    if (t.closest('#ofSpeak')) { speakGenesis(t.closest('#ofSpeak')); return; }
     const st = t.closest('#ofStats .stat'); if (st) { st.classList.contains('on') ? clearGroup() : openGroup(st.dataset.group); return; }
     if (t.closest('#qNext')) { qi = (qi + 1) % queue.length; if (view) view.focus(queue[qi].id); document.querySelectorAll('.qrow').forEach((r) => r.classList.toggle('sel', +r.dataset.i === qi)); return; }
     if (t.closest('#qAll')) { clearGroup(); return; }
@@ -245,8 +329,12 @@
     R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.shadowMap.enabled = true;
     const scene = new T.Scene();
     const cam = new T.OrthographicCamera(-10, 10, 10, -10, 0.1, 200);
-    scene.add(new T.HemisphereLight(0xdfe8ff, 0x1a2040, 0.9));
-    const sun = new T.DirectionalLight(0xffffff, 0.75); sun.position.set(8, 16, 6); sun.castShadow = true;
+    const HR = NOW.getHours() + NOW.getMinutes() / 60;
+    const DAY = HR >= 7.5 && HR < 17.5 ? 'dia' : (HR >= 6 && HR < 7.5) || (HR >= 17.5 && HR < 19.5) ? 'tarde' : 'noche';
+    const LIGHT = { dia: [0.95, 0.8, 0xffffff, 'radial-gradient(90% 70% at 50% 40%,#2a4a8a,#14254f)'], tarde: [0.7, 0.55, 0xffc48a, 'radial-gradient(90% 70% at 50% 40%,#5a3a6e,#1a1636)'], noche: [0.35, 0.18, 0x9db4ff, 'radial-gradient(90% 70% at 50% 40%,#151d3d,#05070f)'] }[DAY];
+    fig.style.background = LIGHT[3]; fig.dataset.time = DAY;
+    scene.add(new T.HemisphereLight(0xdfe8ff, 0x1a2040, LIGHT[0]));
+    const sun = new T.DirectionalLight(LIGHT[2], LIGHT[1]); sun.position.set(8, 16, 6); sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16 }); scene.add(sun);
     let STYLE = 'anime'; try { STYLE = localStorage.getItem('ofStyle') || 'anime'; } catch (e) {}
     const ANIME = STYLE === 'anime';
@@ -257,11 +345,13 @@
     { const b = document.createElement('button'); b.className = 'styleBtn'; b.type = 'button'; b.textContent = ANIME ? 'Estilo: anime' : 'Estilo: clásico';
       b.setAttribute('aria-label', 'Cambiar el estilo de los avatares'); b.style.cssText = 'position:absolute;right:10px;top:10px;z-index:3;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(11,16,32,.75);color:#fff;font:600 13px inherit;cursor:pointer';
       b.addEventListener('click', () => { try { localStorage.setItem('ofStyle', ANIME ? 'clasico' : 'anime'); } catch (e) {} location.reload(); }); fig.appendChild(b); }
+    if (window.speechSynthesis) { const sp = document.createElement('button'); sp.id = 'ofSpeak'; sp.type = 'button'; sp.textContent = '▶ Escuchar a Genesis';
+      sp.style.cssText = 'position:absolute;left:10px;top:10px;z-index:3;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(232,185,49,.6);background:rgba(11,16,32,.8);color:#fde68a;font:600 13px inherit;cursor:pointer'; fig.appendChild(sp); }
     const box = (w, h, d, c) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), M(c)); m.castShadow = m.receiveShadow = true; return m; };
 
     const core = new T.Mesh(new T.SphereGeometry(1.1, 32, 20), new T.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x38bdf8, emissiveIntensity: 0.9 }));
     core.position.y = 2.4; scene.add(core);
-    const coreLight = new T.PointLight(0x38bdf8, 1.2, 14); coreLight.position.y = 2.4; scene.add(coreLight);
+    const coreLight = new T.PointLight(0x38bdf8, DAY === 'noche' ? 2 : 1.2, DAY === 'noche' ? 18 : 14); coreLight.position.y = 2.4; scene.add(coreLight);
     const base = new T.Mesh(new T.CylinderGeometry(4.2, 4.4, 0.4, 6), M(0x18213f)); base.position.y = -0.2; base.receiveShadow = true; scene.add(base);
 
     const sprite = (txt, col, size) => {
@@ -288,6 +378,8 @@
       if (P === 'house') { const hs = new T.Group(); const w = box(0.28, 0.22, 0.24, 0xfbfbf2); const r = new T.Mesh(new T.ConeGeometry(0.24, 0.18, 4), M(0x3f9a62)); r.position.y = 0.2; r.rotation.y = Math.PI / 4; hs.add(w, r); hs.position.set(0, -0.78, 0.15); arms[1].add(hs); }
       if (P === 'halo') { const ring = new T.Mesh(new T.TorusGeometry(0.36, 0.05, 8, 32), new T.MeshBasicMaterial({ color: 0xe8b931 })); ring.rotation.x = Math.PI / 2; ring.position.y = 2.2; rig.add(ring); }
       if (P === 'book') { const bk = box(0.36, 0.46, 0.08, 0xf2ead2); bk.position.set(0, -0.62, 0.15); arms[1].add(bk); }
+      if (P === 'scroll') { const sc = new T.Group(); const r1 = new T.Mesh(new T.CylinderGeometry(0.07, 0.07, 0.42, 12), M(0xf2ead2)); r1.rotation.z = Math.PI / 2; const pa = new T.Mesh(new T.PlaneGeometry(0.4, 0.36), new T.MeshBasicMaterial({ color: 0xfbf3dc, side: T.DoubleSide })); pa.position.y = -0.2; sc.add(r1, pa); sc.position.set(0, -0.6, 0.18); arms[1].add(sc);
+        const orb = new T.Mesh(new T.OctahedronGeometry(0.16), new T.MeshBasicMaterial({ color: 0xc4b5fd })); orb.position.y = 2.4; rig.add(orb); if (g) g.userData.orb = orb; }
       if (P === 'bulb') { const bl = new T.Mesh(new T.SphereGeometry(0.18, 16, 12), new T.MeshBasicMaterial({ color: 0xfde68a })); bl.position.y = 2.35; rig.add(bl); if (g) g.userData.bulb = bl; }
     }
     function makeAnime(a) {
@@ -349,21 +441,37 @@
       if (a.mode === 'building') { [[-1.2, 0.2], [-1.0, 0.9], [1.2, 0.5]].forEach(([cx, cz], i) => { const c = box(0.5, 0.5, 0.5, 0xc08a4b); c.position.set(cx, 0.25 + (i === 1 ? 0.5 : 0), cz); room.add(c); }); }
       const ring = new T.Mesh(new T.RingGeometry(1.95, 2.15, 48), new T.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0, side: T.DoubleSide }));
       ring.rotation.x = -Math.PI / 2; ring.position.y = 0.02; room.add(ring);
+      if (DAY !== 'dia') { const on = a.mode !== 'sleeping'; const lamp = new T.Mesh(new T.SphereGeometry(0.12, 12, 10), new T.MeshBasicMaterial({ color: on ? 0xffd58a : 0x3a3f55 })); lamp.position.set(-0.6, 1.0, -1.0); room.add(lamp);
+        if (on) { const pl = new T.PointLight(0xffc77a, DAY === 'noche' ? 1.1 : 0.6, 4.5); pl.position.set(0, 1.6, -0.4); room.add(pl); } }
       scene.add(room);
       const p = makePerson(a); room.add(p); p.position.set(0, 0, -0.1);
       Object.assign(p.userData, { screen: scr, room, ring, ang, home: new T.Vector3(0, 0, -0.1) });
       return p;
     }
     const people = [];
-    cast.apps.forEach((a, i) => people.push(makeRoom(a, (i / cast.apps.length) * Math.PI * 2)));
-    const centerPos = { genesis: [0, 0, 2.6], deut: [-2.4, 0, -1.4], apoc: [2.4, 0, -1.4] };
+    // zonas: cada una es un sector de 120 grados con su piso, su letrero y sus salas
+    const SPAN = (Math.PI * 2) / cast.zones.length, OFF = Math.PI / 6;
+    cast.zones.forEach((z, zi) => {
+      z.start = OFF + zi * SPAN; z.mid = z.start + SPAN / 2;
+      const zc = new T.Color(z.color);
+      const fl = new T.Mesh(new T.RingGeometry(5.2, 14.6, 48, 1, z.start - Math.PI / 2 + 0.02, SPAN - 0.04), new T.MeshBasicMaterial({ color: zc.clone().lerp(new T.Color(0x0b1020), DAY === 'noche' ? 0.8 : 0.68), side: T.DoubleSide }));
+      fl.rotation.x = -Math.PI / 2; fl.position.y = -0.32; scene.add(fl);
+      const edge = new T.Mesh(new T.RingGeometry(14.45, 14.75, 48, 1, z.start - Math.PI / 2 + 0.02, SPAN - 0.04), new T.MeshBasicMaterial({ color: zc, side: T.DoubleSide }));
+      edge.rotation.x = -Math.PI / 2; edge.position.y = -0.3; scene.add(edge);
+      const a0 = z.start; const wall = box(0.12, 0.5, 9.2, 0x2a3566); wall.position.set(Math.sin(a0) * 9.9, -0.05, Math.cos(a0) * 9.9); wall.rotation.y = a0; scene.add(wall);
+      z.apps.forEach((a, j) => people.push(makeRoom(a, z.start + ((j + 0.5) / z.apps.length) * SPAN)));
+    });
+    const centerPos = { genesis: [0, 0, 2.6], deut: [-2.7, 0, -0.9], apoc: [2.7, 0, -0.9], prov: [0, 0, -3.0] };
     cast.bible.forEach((a) => { const p = makePerson(a); p.position.set(...centerPos[a.id]); p.scale.setScalar(a.id === 'genesis' ? 1.15 : 1); p.userData.home = p.position.clone(); scene.add(p); people.push(p); });
 
     // robots de las tareas programadas, en un anillo exterior entre las salas
     const TC = { ok: 0x4ade80, warn: 0xfacc15, bad: 0xf87171, unk: 0x6b7280 };
+    const centerSpots = [[-3.6, 2.0], [3.6, 2.0], [-3.9, -2.6], [3.9, -2.6]]; let cs = 0;
     cast.tasks.forEach((t, i) => {
-      const ang = ((i + 0.5) / cast.tasks.length) * Math.PI * 2, r = 12.4;
-      const g = new T.Group(); g.position.set(Math.sin(ang) * r, 0, Math.cos(ang) * r); g.rotation.y = ang;
+      const z = cast.zones.find((x) => x.id === t.zone); let ang, px, pz;
+      if (z) { const j = z.tasks.indexOf(t); ang = z.start + ((j + 0.5) / z.tasks.length) * SPAN; px = Math.sin(ang) * 12.4; pz = Math.cos(ang) * 12.4; }
+      else { const c = centerSpots[cs++ % centerSpots.length]; px = c[0]; pz = c[1]; ang = Math.atan2(px, pz); }
+      const g = new T.Group(); g.position.set(px, 0, pz); g.rotation.y = ang;
       const rig = new T.Group(); g.add(rig);
       const pad = new T.Mesh(new T.CylinderGeometry(0.75, 0.85, 0.15, 24), M(0x18213f)); pad.position.y = 0.07; g.add(pad);
       const bodyM = M(t.color, { metalness: 0.3, roughness: 0.4 });
@@ -387,6 +495,9 @@
       if (ic) { ic.position.y = 3.25; p.add(ic); p.userData.icon = ic; }
     });
 
+    const ztags = cast.zones.map((z) => { const el = document.createElement('button'); el.className = 'ztag'; el.dataset.zone = z.id; el.style.setProperty('--zc', z.color);
+      el.innerHTML = `<span class="dot" style="background:${esc(z.color)}"></span>${esc(z.name)}`; el.setAttribute('aria-label', 'Ver la zona ' + z.name); fig.appendChild(el);
+      return { el, pos: new T.Vector3(Math.sin(z.mid) * 15.6, 0.2, Math.cos(z.mid) * 15.6) }; });
     const tags = people.map((p) => { const el = document.createElement('button'); el.className = 'tag3d' + (p.userData.robot ? ' robot' : ''); if (p.userData.robot) el.dataset.task = p.userData.id; else el.dataset.open = p.userData.id;
       el.innerHTML = `<b>${esc(p.userData.a.name)}</b><span>${esc((p.userData.a.say || [])[0] || '')}</span>`;
       if (!['alert', 'sleeping', 'nodata', 'patrol', 'idea', 'celebrating'].includes(p.userData.a.mode) && !(p.userData.robot && p.userData.a.health === 'warn')) el.classList.add('quiet');
@@ -440,7 +551,10 @@
     function goTo(id) { focus(id); clearTimeout(pending); const a = cast.all.find((x) => x.id === id); pending = setTimeout(() => openApp(id), a && a.bible ? 0 : 700); }
     function overview() { goal.look.set(0, 0.8, 0); goal.zoom = 1; selected = null; }
     function highlight(ids) { lit = ids; tags.forEach((t) => t.el.classList.toggle('dim', !!ids && !ids.includes(t.p.userData.id))); }
-    view = { focus, overview, highlight, goTo };
+    let talking = false;
+    function zone(id) { const z = cast.zones.find((x) => x.id === id); if (!z) return; goal.look.set(Math.sin(z.mid) * 9.5, 0.8, Math.cos(z.mid) * 9.5); goal.zoom = innerWidth < 560 ? 1.35 : 1.25;
+      let a = z.mid; while (a - goal.yaw > Math.PI) a -= Math.PI * 2; while (goal.yaw - a > Math.PI) a += Math.PI * 2; goal.yaw = a; }
+    view = { focus, overview, highlight, goTo, zone, talk: (on) => { talking = on; } };
 
     const gen = people.find((p) => p.userData.id === 'genesis');
     const order = people.filter((p) => p.userData.room).sort((x, y) => { const w = (p) => ({ alert: 0, sleeping: 1 }[p.userData.a.mode] ?? (p.userData.a.health === 'warn' ? 2 : 3)); return w(x) - w(y); });
@@ -453,6 +567,10 @@
       const m = p.userData.a.mode; stopUntil = t + (m === 'alert' || m === 'sleeping' || p.userData.a.health === 'warn' ? 4 : 1.5);
     }
 
+    // las apps que necesitan ayuda caminan hasta la sala de mando y levantan la mano
+    people.filter((p) => p.userData.room && (p.userData.a.mode === 'alert' || (p.userData.a.mode === 'working' && (p.userData.a.health === 'warn' || p.userData.a.health === 'bad')))).forEach((p, j) => {
+      const ang = p.userData.ang, w = new T.Vector3(Math.sin(ang) * 5.0, 0, Math.cos(ang) * 5.0); p.userData.room.updateMatrixWorld(true);
+      p.userData.walk = { from: p.userData.home.clone(), to: p.userData.room.worldToLocal(w), off: j * 3.5 }; });
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const v3 = new T.Vector3(); let last = 0;
     (function loop(ms) {
@@ -488,12 +606,20 @@
           if (u.bulb) { u.bulb.material.color.setHSL(0.14, 1, 0.6 + Math.sin(t * 4) * 0.15); u.rig.position.y = 0.25 + Math.sin(t * 1.5) * 0.15; }
           if (u.id === 'deut' && m === 'alert') ra.rotation.x = -1.2 + Math.sin(t * 10) * 0.25;
           if ((sel || on) && m !== 'celebrating' && m !== 'nodata') u.rig.rotation.y = Math.sin(t * 3) * 0.25;
+          if (u.walk) { const c = (t + u.walk.off) % 16, W = u.walk; let f, mv = 0;
+            if (c < 3) { f = c / 3; mv = 1; } else if (c < 8) f = 1; else if (c < 11) { f = 1 - (c - 8) / 3; mv = -1; } else f = 0;
+            p.position.lerpVectors(W.from, W.to, f * f * (3 - 2 * f));
+            if (mv) { const sw = Math.sin(t * 10) * 0.5; u.legs[0].rotation.x = sw; u.legs[1].rotation.x = -sw; la.rotation.x = -sw; ra.rotation.x = sw; u.rig.position.y = 0; p.rotation.y = mv > 0 ? 0 : Math.PI; if (u.screen) u.screen.material.color.set(u.a.color); }
+            else { u.legs.forEach((l) => (l.rotation.x = 0)); p.rotation.y = 0; if (f === 1) { u.rig.position.y = Math.abs(Math.sin(t * 6)) * 0.1; ra.rotation.x = -2.7 + Math.sin(t * 8) * 0.3; la.rotation.x = 0; } } }
+          if (u.orb) { u.orb.rotation.y = t * 1.5; u.orb.position.y = 2.4 + Math.sin(t * 2) * 0.1; }
+          if (u.id === 'genesis' && talking) { u.arms[0].rotation.x = -0.6 + Math.sin(t * 7) * 0.4; u.rig.position.y = Math.abs(Math.sin(t * 9)) * 0.05; }
         }
         const tg = tags[i]; v3.set(0, 3.6, 0); p.localToWorld(v3); v3.project(cam);
         tg.el.style.transform = `translate(${(v3.x * 0.5 + 0.5) * fig.clientWidth}px,${(-v3.y * 0.5 + 0.5) * fig.clientHeight}px) translate(-50%,-100%)`;
         tg.el.classList.toggle('sel', sel);
       });
-      if (!calm && gen) {
+      ztags.forEach((z) => { v3.copy(z.pos).project(cam); z.el.style.transform = `translate(${(v3.x * 0.5 + 0.5) * fig.clientWidth}px,${(-v3.y * 0.5 + 0.5) * fig.clientHeight}px) translate(-50%,-50%)`; z.el.classList.toggle('on', zoneOn === z.el.dataset.zone); });
+      if (!calm && gen && !talking) {
         const pos = gen.position, d = target.clone().sub(pos); d.y = 0; const dist = d.length();
         if (dist > 0.1) { d.normalize(); pos.addScaledVector(d, Math.min(dist, dt * 2.6)); gen.rotation.y = Math.atan2(d.x, d.z);
           const sw = Math.sin(t * 10) * 0.5; gen.userData.legs[0].rotation.x = sw; gen.userData.legs[1].rotation.x = -sw; gen.userData.arms[0].rotation.x = -sw; gen.userData.arms[1].rotation.x = sw; }
@@ -506,7 +632,7 @@
   /* ---------- arranque ---------- */
   fetch('data/status.json', { cache: 'no-store' }).then((r) => r.json()).then((st) => {
     cast = buildCast(st);
-    renderSummary(st); renderActions(); scene3d();
+    renderSummary(st); renderActions(); renderToday(st); scene3d();
     const h = location.hash.slice(1);
     if (h.startsWith('app-')) openApp(h.slice(4)); else if (h.startsWith('task-')) openTask(h.slice(5)); else showCard('genesis');
   }).catch(() => { $('#ofTitle').textContent = 'No pude leer el estado de tus apps'; });

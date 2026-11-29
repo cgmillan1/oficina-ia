@@ -122,7 +122,8 @@
      "label": "Pedir cambio de contraseña",
      "n": 2
     }
-   ]
+   ],
+   "zone": "cl"
   },
   {
    "id": "sonec",
@@ -216,7 +217,8 @@
      "d": "11-28",
      "n": 0
     }
-   ]
+   ],
+   "zone": "cl"
   },
   {
    "id": "caccer",
@@ -237,7 +239,8 @@
     "Desde mañana te digo qué auto miran más y quién toca Instagram."
    ],
    "actions": [],
-   "usagePrev7": null
+   "usagePrev7": null,
+   "zone": "cl"
   },
   {
    "id": "petit",
@@ -265,7 +268,8 @@
      "msg": "Hola Karol, para que las reservas de tu página te lleguen de verdad necesito que crees una cuenta gratis en supabase.com con el correo de Petit Atelier y me invites (Organization, Team, Invite). Te toma 5 minutos y yo hago el resto."
     }
    ],
-   "usagePrev7": null
+   "usagePrev7": null,
+   "zone": "cl"
   },
   {
    "id": "circl",
@@ -283,7 +287,8 @@
     "¡Estoy en construcción!",
     "Pon el seguimiento desde el día uno."
    ],
-   "actions": []
+   "actions": [],
+   "zone": "mp"
   },
   {
    "id": "grants",
@@ -303,7 +308,8 @@
     "Mañana te digo cuántas familias empezaron a buscar ayuda."
    ],
    "actions": [],
-   "usagePrev7": null
+   "usagePrev7": null,
+   "zone": "re"
   }
  ],
  "genesis": {
@@ -445,7 +451,8 @@
      "Ver leads en Notion",
      "https://app.notion.com/p/426014f5e56a818f9241ecf30614dcd2"
     ]
-   ]
+   ],
+   "zone": "cl"
   },
   {
    "id": "seguimientos",
@@ -488,7 +495,8 @@
      "Aperturas de demos",
      "https://docs.google.com/spreadsheets/d/1NVmKHqeGm6DcOf2LCQPrDEcK2xVV516a2SGVcPtE5es/edit"
     ]
-   ]
+   ],
+   "zone": "cl"
   },
   {
    "id": "reel-casas",
@@ -533,7 +541,8 @@
      "Configuración del Reel",
      "https://app.notion.com/p/426014f5e56a81be95cfec35ab74fd88"
     ]
-   ]
+   ],
+   "zone": "re"
   },
   {
    "id": "reels-review",
@@ -558,7 +567,8 @@
      "Reel Insights",
      "https://app.notion.com/p/425014f5e56a816aafc1e988aa3482e7"
     ]
-   ]
+   ],
+   "zone": "mp"
   },
   {
    "id": "reels-semanal",
@@ -583,7 +593,8 @@
      "Configuración del Reel",
      "https://app.notion.com/p/426014f5e56a81be95cfec35ab74fd88"
     ]
-   ]
+   ],
+   "zone": "re"
   },
   {
    "id": "salud",
@@ -603,7 +614,8 @@
     "El lunes reviso todos los sitios."
    ],
    "actions": [],
-   "links": []
+   "links": [],
+   "zone": "cl"
   },
   {
    "id": "mercado",
@@ -623,7 +635,8 @@
     "El lunes te traigo el mercado de la semana."
    ],
    "actions": [],
-   "links": []
+   "links": [],
+   "zone": "re"
   },
   {
    "id": "cplus-semanal",
@@ -648,7 +661,8 @@
      "Admin de C Plus",
      "https://cgmillan1.github.io/cplus/admin.html"
     ]
-   ]
+   ],
+   "zone": "cl"
   },
   {
    "id": "skills",
@@ -668,7 +682,8 @@
     "El 1 de diciembre reviso tus skills."
    ],
    "actions": [],
-   "links": []
+   "links": [],
+   "zone": "center"
   },
   {
    "id": "oficina",
@@ -688,7 +703,104 @@
     "Mañana hago mi primera ronda sola."
    ],
    "actions": [],
-   "links": []
+   "links": [],
+   "zone": "center"
   }
- ]
+ ],
+ "zones": [
+  {
+   "id": "re",
+   "name": "Bienes raíces",
+   "color": "#3f9a62"
+  },
+  {
+   "id": "cl",
+   "name": "Apps de clientes y Obra Digital",
+   "color": "#f2a33a"
+  },
+  {
+   "id": "mp",
+   "name": "Mis productos y contenido",
+   "color": "#1fb8a6"
+  }
+ ],
+ "prov": {
+  "summary": "Tienes unos 61 paquetes y 700 skills. Este mes usaste 6. Te digo cuál sirve para lo que tienes pendiente.",
+  "say": [
+   "Tengo 6 skills para lo que tienes pendiente.",
+   "Hay un paquete que no usas: lo puedes apagar."
+  ],
+  "stats": "últimos 30 días",
+  "recs": [
+   {
+    "for": "Mandar los 3 demos de Obra Digital",
+    "skill": "growth-skills:cold-email",
+    "why": "revisa el asunto y el primer párrafo antes de programarlos",
+    "prompt": "Revisa mis 3 borradores de demo de Obra Digital con la skill cold-email antes de programarlos"
+   },
+   {
+    "for": "Cuando alguien abra su demo",
+    "skill": "Obra Digital Call Kit",
+    "why": "guion de llamada y respuestas a objeciones",
+    "prompt": "Alguien abrió su demo de Obra Digital: prepárame la llamada con el Call Kit"
+   },
+   {
+    "for": "Sonec y C Plus sin uso o con avisos",
+    "skill": "client-insights:reporte-dueno",
+    "why": "reporte corto para el dueño con 3 sugerencias",
+    "prompt": "Haz el reporte semanal de uso de Sonec para Victor con client-insights"
+   },
+   {
+    "for": "Antes de mandar cualquier app a un cliente",
+    "skill": "revisor-entrega",
+    "why": "celular, seguridad, inglés y español",
+    "prompt": "Revisa la app de C Plus antes de entregarla con revisor-entrega"
+   },
+   {
+    "for": "La cola de casas para reels está vacía",
+    "skill": "listing-launcher",
+    "why": "de una casa con fotos saca reel, captions y DMs",
+    "prompt": "Lanza este listing con listing-launcher: (dirección y fotos)"
+   },
+   {
+    "for": "Subir Circl a la App Store",
+    "skill": "skills-oficiales:oficiales-start",
+    "why": "guías oficiales de Expo y Supabase",
+    "prompt": "Usa las skills oficiales para revisar qué le falta a Circl para la App Store"
+   }
+  ],
+  "used": [
+   {
+    "skill": "brand-kit",
+    "n": 3
+   },
+   {
+    "skill": "free-creative-skills",
+    "n": 2
+   },
+   {
+    "skill": "free-video-stack",
+    "n": 1
+   },
+   {
+    "skill": "mobile-web-skills",
+    "n": 1
+   },
+   {
+    "skill": "taste-skill",
+    "n": 1
+   },
+   {
+    "skill": "story-engine",
+    "n": 1
+   }
+  ],
+  "off": [
+   {
+    "pkg": "social-media-skills",
+    "why": "sin uso en un mes y se cruza con growth-skills e instagram"
+   }
+  ],
+  "updated": "2026-11-28T18:50:00-07:00"
+ }
 }
