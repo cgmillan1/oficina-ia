@@ -400,12 +400,31 @@
       if (cv.width !== Math.round(w * R.getPixelRatio()) || cv.height !== Math.round(h * R.getPixelRatio())) R.setSize(w, h, false);
       cam.left = -s * w / h; cam.right = s * w / h; cam.top = s; cam.bottom = -s; cam.updateProjectionMatrix(); return true; };
     const place = () => { const d = 30; cam.position.set(cur.look.x + Math.sin(cur.yaw) * d, cur.look.y + d * 0.82, cur.look.z + Math.cos(cur.yaw) * d); cam.lookAt(cur.look); };
-    cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX }; moved = 0; cv.setPointerCapture(e.pointerId); });
-    cv.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x; moved += Math.abs(dx); goal.yaw -= dx * 0.007; cur.yaw = goal.yaw; drag.x = e.clientX; });
-    cv.addEventListener('wheel', (e) => { e.preventDefault(); goal.zoom = Math.min(2.6, Math.max(0.7, goal.zoom * (e.deltaY > 0 ? 0.92 : 1.08))); }, { passive: false });
-    const ray = new T.Raycaster(), v2 = new T.Vector2();
-    cv.addEventListener('pointerup', (e) => { drag = null; if (moved > 6) return; const r = cv.getBoundingClientRect();
-      v2.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, cam);
+    const ZMIN = 0.6, ZMAX = 3.6, clampZ = (z) => Math.min(ZMAX, Math.max(ZMIN, z));
+    const ray = new T.Raycaster(), v2 = new T.Vector2(), ground = new T.Plane(new T.Vector3(0, 1, 0), 0), gp = new T.Vector3();
+    const groundAt = (cx, cy) => { const r = cv.getBoundingClientRect(); v2.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, cam); return ray.ray.intersectPlane(ground, gp) ? gp.clone() : null; };
+    const zoomBy = (f, cx, cy) => { const nz = clampZ(goal.zoom * f); if (cx != null && f > 1) { const p = groundAt(cx, cy); if (p) { const k = 1 - goal.zoom / nz; goal.look.x += (p.x - goal.look.x) * k; goal.look.z += (p.z - goal.look.z) * k; } } goal.zoom = nz; if (nz <= 1.001) goal.look.set(0, 0.8, 0); };
+    const pts = new Map(); let pinch = null;
+    cv.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); cv.setPointerCapture(e.pointerId);
+      if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: goal.zoom }; drag = null; moved = 99; } else { drag = { x: e.clientX, y: e.clientY }; moved = 0; } });
+    cv.addEventListener('pointermove', (e) => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinch && pts.size === 2) { const [a, b] = [...pts.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); goal.zoom = clampZ(pinch.z * d / pinch.d); return; }
+      if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy);
+      if (e.shiftKey || e.buttons === 2 || (goal.zoom > 1.2 && Math.abs(dy) > Math.abs(dx))) { const s = 0.045 / goal.zoom, c = Math.cos(cur.yaw), sn = Math.sin(cur.yaw);
+        goal.look.x -= (dx * c - dy * sn) * s; goal.look.z -= (-dx * sn - dy * c) * s; goal.look.x = Math.max(-16, Math.min(16, goal.look.x)); goal.look.z = Math.max(-16, Math.min(16, goal.look.z)); cur.look.copy(goal.look); }
+      else { goal.yaw -= dx * 0.007; cur.yaw = goal.yaw; } drag.x = e.clientX; drag.y = e.clientY; });
+    const endPt = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; };
+    cv.addEventListener('pointercancel', endPt);
+    cv.addEventListener('contextmenu', (e) => e.preventDefault());
+    fig.addEventListener('wheel', (e) => { e.preventDefault(); zoomBy(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0018)), e.clientX, e.clientY); }, { passive: false });
+    cv.addEventListener('dblclick', (e) => zoomBy(1.6, e.clientX, e.clientY));
+    { const z = document.createElement('div'); z.className = 'zoom3d'; z.style.cssText = 'position:absolute;right:10px;bottom:10px;z-index:3;display:flex;flex-direction:column;gap:6px';
+      const mk = (t, l, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', l);
+        b.style.cssText = 'width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(11,16,32,.8);color:#fff;font:700 20px/1 inherit;cursor:pointer'; b.addEventListener('click', f); z.appendChild(b); };
+      mk('+', 'Acercar', () => zoomBy(1.35)); mk('\u2212', 'Alejar', () => zoomBy(1 / 1.35)); mk('\u2302', 'Ver toda la oficina', () => { overview(); if (view) view.highlight(null); });
+      fig.appendChild(z); }
+    fig.tabIndex = 0; fig.addEventListener('keydown', (e) => { if (e.key === '+' || e.key === '=') zoomBy(1.25); else if (e.key === '-') zoomBy(0.8); else if (e.key === '0') overview(); });
+    cv.addEventListener('pointerup', (e) => { endPt(e); drag = null; if (moved > 6) return; groundAt(e.clientX, e.clientY);
       const hit = ray.intersectObjects(people, true)[0]; if (!hit) return; const id = hit.object.userData.id;
       if (cast.tasks.some((x) => x.id === id)) { focus(id); setTimeout(() => openTask(id), 650); } else goTo(id); });
 
