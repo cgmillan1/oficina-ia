@@ -248,7 +248,7 @@
     scene.add(new T.HemisphereLight(0xdfe8ff, 0x1a2040, 0.9));
     const sun = new T.DirectionalLight(0xffffff, 0.75); sun.position.set(8, 16, 6); sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16 }); scene.add(sun);
-    let STYLE = 'clasico'; try { STYLE = localStorage.getItem('ofStyle') || 'clasico'; } catch (e) {}
+    let STYLE = 'anime'; try { STYLE = localStorage.getItem('ofStyle') || 'anime'; } catch (e) {}
     const ANIME = STYLE === 'anime';
     const grad = (() => { const d = new Uint8Array([90, 170, 255]); const t = new T.DataTexture(d, 3, 1, T.LuminanceFormat); t.minFilter = t.magFilter = T.NearestFilter; t.needsUpdate = true; return t; })();
     const M = (c, o) => ANIME ? new T.MeshToonMaterial(Object.assign({ color: c, gradientMap: grad }, o ? { emissive: o.emissive || 0x000000, emissiveIntensity: o.emissiveIntensity || 1 } : {})) : new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.7 }, o || {}));
