@@ -1,6 +1,6 @@
 {
- "updated": "2026-11-28T14:30:00-07:00",
- "by": "Genesis (revisión manual, Google Analytics encendido)",
+ "updated": "2026-11-29T06:40:00-07:00",
+ "by": "Genesis, ronda automática (carga de sitios no verificada: red bloqueada; datos de Google Analytics de ayer)",
  "note": "Este archivo es público: solo lleva estados generales. Los detalles de seguridad quedan en Supabase.",
  "apps": [
   {
@@ -18,11 +18,11 @@
    "health": "warn",
    "usage7": 77,
    "usagePrev7": 0,
-   "lastActivityDays": 0,
+   "lastActivityDays": 1,
    "say": [
-    "77 clics esta semana, el último hoy.",
-    "2 pedidos de cambio de contraseña: alguien pudo tener problemas para entrar.",
-    "Tengo 2 ajustes de seguridad pendientes, nada urgente."
+    "77 clics esta semana; el último fue ayer.",
+    "Hubo 2 pedidos de cambio de contraseña: alguien pudo tener problemas para entrar.",
+    "Tengo varios ajustes de seguridad en amarillo, nada en rojo."
    ],
    "actions": [
     {
@@ -33,16 +33,18 @@
     },
     {
      "title": "Activar protección de contraseñas filtradas",
-     "why": "Un clic en Supabase > Auth > Providers > Email. Bloquea contraseñas que ya se filtraron.",
+     "why": "Un clic en Supabase, sección Auth. Bloquea contraseñas que ya se filtraron.",
      "link": "https://supabase.com/dashboard/project/dnzkjpehpgtwluadhdje/auth/providers",
      "prio": 2
+    },
+    {
+     "title": "Revisar los avisos de seguridad en amarillo",
+     "why": "Aparecieron avisos nuevos que no estaban en la lista aceptada. Te propuse una revisión en rama de prueba.",
+     "link": "https://supabase.com/dashboard/project/dnzkjpehpgtwluadhdje/advisors/security",
+     "prio": 3
     }
    ],
    "daily": [
-    {
-     "d": "11-15",
-     "n": 0
-    },
     {
      "d": "11-16",
      "n": 0
@@ -94,6 +96,10 @@
     {
      "d": "11-28",
      "n": 20
+    },
+    {
+     "d": "11-29",
+     "n": 0
     }
    ],
    "topEvents": [
@@ -128,7 +134,7 @@
   {
    "id": "sonec",
    "name": "Sonec",
-   "role": "App cliente/contratista de Victor",
+   "role": "App cliente/contratista de Sonec",
    "color": "#3b7be8",
    "body": "#14233f",
    "mark": "S",
@@ -138,33 +144,29 @@
    "data": "https://supabase.com/dashboard/project/zeavzcpsyvcoeghknomm",
    "tracking": true,
    "health": "warn",
-   "usage7": 0,
+   "usage7": 12,
    "usagePrev7": 0,
-   "lastActivityDays": 7,
+   "lastActivityDays": 1,
    "say": [
-    "Nadie me abrió en 7 días.",
-    "El seguimiento está listo, solo falta que Victor me use."
+    "¡Por fin me abrieron! 12 clics ayer, sobre todo en el portal del cliente.",
+    "Si fuiste tú probando, todavía falta que el dueño me use de verdad."
    ],
    "actions": [
     {
-     "title": "Escribirle a Victor para que use la app",
-     "why": "Sonec tiene clientes reales pero cero uso registrado desde que se instaló el seguimiento.",
+     "title": "Confirmar quién abrió la app de Sonec",
+     "why": "Ayer llegaron los primeros 12 clics (portal del cliente). Si no fuiste tú, es el primer uso real.",
      "link": "https://cgmillan1.github.io/sonec/admin.html",
-     "prio": 1,
-     "msg": "Hola Victor, ¿cómo vas? Ya está lista la app de Sonec con el avance de tus proyectos. ¿Te parece si esta semana subimos el próximo proyecto juntos? Te toma 10 minutos y tus clientes pueden ver pagos, materiales y fotos desde su celular."
+     "prio": 2,
+     "msg": "Hola, ¿cómo vas? Vi que ya entraron a la app de Sonec. ¿Te parece si esta semana subimos el próximo proyecto juntos para que tus clientes vean el avance?"
     },
     {
      "title": "Activar protección de contraseñas filtradas",
-     "why": "Un clic en Supabase > Auth.",
+     "why": "Un clic en Supabase, sección Auth.",
      "link": "https://supabase.com/dashboard/project/zeavzcpsyvcoeghknomm/auth/providers",
      "prio": 2
     }
    ],
    "daily": [
-    {
-     "d": "11-15",
-     "n": 0
-    },
     {
      "d": "11-16",
      "n": 0
@@ -215,15 +217,36 @@
     },
     {
      "d": "11-28",
+     "n": 12
+    },
+    {
+     "d": "11-29",
      "n": 0
     }
    ],
-   "zone": "cl"
+   "zone": "cl",
+   "topEvents": [
+    {
+     "event": "tap_ctab",
+     "label": "Cambiar de pestaña en el portal del cliente",
+     "n": 9
+    },
+    {
+     "event": "page_open",
+     "label": "Abrir la app",
+     "n": 2
+    },
+    {
+     "event": "tap_open",
+     "label": "Abrir un proyecto",
+     "n": 1
+    }
+   ]
   },
   {
    "id": "caccer",
    "name": "Caccer",
-   "role": "Sitio y panel de autos de Santi",
+   "role": "Sitio y panel de autos de Caccer",
    "color": "#e03a3a",
    "body": "#2a1112",
    "mark": "CM",
@@ -232,20 +255,95 @@
    "admin": "https://cgmillan1.github.io/caccer-motorsports/santi/",
    "tracking": true,
    "health": "ok",
-   "usage7": null,
-   "lastActivityDays": 0,
+   "usage7": 1,
+   "lastActivityDays": 1,
    "say": [
-    "¡Ya estoy conectado a Google Analytics!",
-    "Desde mañana te digo qué auto miran más y quién toca Instagram."
+    "Google Analytics ya me cuenta: 1 visita ayer y 1 auto visto.",
+    "Todavía nadie tocó Instagram ni WhatsApp desde el sitio."
    ],
    "actions": [],
-   "usagePrev7": null,
-   "zone": "cl"
+   "usagePrev7": 0,
+   "zone": "cl",
+   "daily": [
+    {
+     "d": "11-16",
+     "n": 0
+    },
+    {
+     "d": "11-17",
+     "n": 0
+    },
+    {
+     "d": "11-18",
+     "n": 0
+    },
+    {
+     "d": "11-19",
+     "n": 0
+    },
+    {
+     "d": "11-20",
+     "n": 0
+    },
+    {
+     "d": "11-21",
+     "n": 0
+    },
+    {
+     "d": "11-22",
+     "n": 0
+    },
+    {
+     "d": "11-23",
+     "n": 0
+    },
+    {
+     "d": "11-24",
+     "n": 0
+    },
+    {
+     "d": "11-25",
+     "n": 0
+    },
+    {
+     "d": "11-26",
+     "n": 0
+    },
+    {
+     "d": "11-27",
+     "n": 0
+    },
+    {
+     "d": "11-28",
+     "n": 1
+    },
+    {
+     "d": "11-29",
+     "n": 0
+    }
+   ],
+   "topEvents": [
+    {
+     "event": "page_view",
+     "label": "Ver la página",
+     "n": 1
+    },
+    {
+     "event": "view",
+     "label": "Ver un auto",
+     "n": 1
+    },
+    {
+     "event": "first_visit",
+     "label": "Primera visita",
+     "n": 1
+    }
+   ]
   },
   {
    "id": "petit",
    "name": "Petit Atelier",
-   "role": "Renta de decoración de Karol",
+   "role": "Renta de decoración para eventos",
    "color": "#f4a7c1",
    "body": "#4a2a36",
    "mark": "PA",
@@ -253,23 +351,103 @@
    "site": "https://cgmillan1.github.io/petit-atelier-events/",
    "tracking": true,
    "health": "ok",
-   "usage7": null,
-   "lastActivityDays": 0,
+   "usage7": 2,
+   "lastActivityDays": 1,
    "say": [
-    "Ya cuento las visitas con Google Analytics.",
-    "Igual necesito base de datos para que las reservas le lleguen a Karol."
+    "Ya llegan datos: 2 visitas ayer y 1 artículo visto.",
+    "Igual necesito base de datos para que las reservas lleguen de verdad."
    ],
    "actions": [
     {
-     "title": "Crear la base de datos de Petit Atelier en la cuenta de Karol",
+     "title": "Crear la base de datos de Petit Atelier en la cuenta de la dueña",
      "why": "Sin base de datos las reservas se quedan en el navegador del cliente. Seguir 'Going live' del README.",
      "link": "https://github.com/cgmillan1/petit-atelier-events#going-live-about-30-minutes",
      "prio": 3,
-     "msg": "Hola Karol, para que las reservas de tu página te lleguen de verdad necesito que crees una cuenta gratis en supabase.com con el correo de Petit Atelier y me invites (Organization, Team, Invite). Te toma 5 minutos y yo hago el resto."
+     "msg": "Hola, para que las reservas de tu página te lleguen de verdad necesito que crees una cuenta gratis en supabase.com con el correo del negocio y me invites. Toma 5 minutos."
     }
    ],
-   "usagePrev7": null,
-   "zone": "cl"
+   "usagePrev7": 0,
+   "zone": "cl",
+   "daily": [
+    {
+     "d": "11-16",
+     "n": 0
+    },
+    {
+     "d": "11-17",
+     "n": 0
+    },
+    {
+     "d": "11-18",
+     "n": 0
+    },
+    {
+     "d": "11-19",
+     "n": 0
+    },
+    {
+     "d": "11-20",
+     "n": 0
+    },
+    {
+     "d": "11-21",
+     "n": 0
+    },
+    {
+     "d": "11-22",
+     "n": 0
+    },
+    {
+     "d": "11-23",
+     "n": 0
+    },
+    {
+     "d": "11-24",
+     "n": 0
+    },
+    {
+     "d": "11-25",
+     "n": 0
+    },
+    {
+     "d": "11-26",
+     "n": 0
+    },
+    {
+     "d": "11-27",
+     "n": 0
+    },
+    {
+     "d": "11-28",
+     "n": 2
+    },
+    {
+     "d": "11-29",
+     "n": 0
+    }
+   ],
+   "topEvents": [
+    {
+     "event": "page_view",
+     "label": "Ver la página",
+     "n": 3
+    },
+    {
+     "event": "view",
+     "label": "Ver un artículo",
+     "n": 1
+    },
+    {
+     "event": "first_visit",
+     "label": "Primera visita",
+     "n": 1
+    },
+    {
+     "event": "user_engagement",
+     "label": "Quedarse leyendo",
+     "n": 1
+    }
+   ]
   },
   {
    "id": "circl",
@@ -284,8 +462,8 @@
    "usage7": null,
    "lastActivityDays": 0,
    "say": [
-    "¡Estoy en construcción!",
-    "Pon el seguimiento desde el día uno."
+    "¡Sigo en construcción!",
+    "Ya tengo diseño, mockups y vista previa; falta la base de datos."
    ],
    "actions": [],
    "zone": "mp"
@@ -301,22 +479,97 @@
    "site": "https://cgmillan1.github.io/Grants4you/",
    "tracking": true,
    "health": "ok",
-   "usage7": null,
-   "lastActivityDays": 0,
+   "usage7": 2,
+   "lastActivityDays": 1,
    "say": [
-    "Google Analytics encendido: ya mido pasos y leads.",
-    "Mañana te digo cuántas familias empezaron a buscar ayuda."
+    "Primeros datos: 2 visitas ayer y 1 persona vio la introducción.",
+    "Todavía no llega ningún lead; te aviso apenas alguien termine el paso 1."
    ],
    "actions": [],
-   "usagePrev7": null,
-   "zone": "re"
+   "usagePrev7": 0,
+   "zone": "re",
+   "daily": [
+    {
+     "d": "11-16",
+     "n": 0
+    },
+    {
+     "d": "11-17",
+     "n": 0
+    },
+    {
+     "d": "11-18",
+     "n": 0
+    },
+    {
+     "d": "11-19",
+     "n": 0
+    },
+    {
+     "d": "11-20",
+     "n": 0
+    },
+    {
+     "d": "11-21",
+     "n": 0
+    },
+    {
+     "d": "11-22",
+     "n": 0
+    },
+    {
+     "d": "11-23",
+     "n": 0
+    },
+    {
+     "d": "11-24",
+     "n": 0
+    },
+    {
+     "d": "11-25",
+     "n": 0
+    },
+    {
+     "d": "11-26",
+     "n": 0
+    },
+    {
+     "d": "11-27",
+     "n": 0
+    },
+    {
+     "d": "11-28",
+     "n": 2
+    },
+    {
+     "d": "11-29",
+     "n": 0
+    }
+   ],
+   "topEvents": [
+    {
+     "event": "page_view",
+     "label": "Ver la página",
+     "n": 2
+    },
+    {
+     "event": "intro_view",
+     "label": "Ver la introducción",
+     "n": 1
+    },
+    {
+     "event": "first_visit",
+     "label": "Primera visita",
+     "n": 1
+    }
+   ]
   }
  ],
  "genesis": {
-  "summary": "Nada caído. 5 apps con seguimiento; Circl en construcción.",
+  "summary": "Buenos días Cristian. Nada está caído. Sonec y tus tres páginas con Analytics ya mandan sus primeros datos, la cola de casas para reels sigue vacía y te dejé tres tareas sugeridas para aprobar.",
   "say": [
-   "Ronda completa: nada caído.",
-   "Caccer, Petit Atelier y Grant Finder ya cuentan visitas."
+   "Ronda completa: nada en rojo.",
+   "Primeros datos de Sonec, Caccer, Petit Atelier y Grant Finder."
   ]
  },
  "deut": {
@@ -339,7 +592,7 @@
    }
   ],
   "say": [
-   "Faltan semanas para el pago del 15 de enero.",
+   "El próximo recordatorio es el 31 de diciembre.",
    "Recordatorios, no asesoría fiscal."
   ]
  },
@@ -352,7 +605,7 @@
    },
    {
     "app": "C Plus",
-    "text": "Resumen semanal por correo para Sebastian con proyectos atrasados."
+    "text": "Resumen semanal por correo para el dueño con proyectos atrasados."
    },
    {
     "app": "Caccer",
@@ -373,6 +626,80 @@
   ]
  },
  "tasks": [
+  {
+   "id": "oficina",
+   "name": "Ronda de la oficina",
+   "biz": "Esta oficina",
+   "what": "Genesis, Apocalipsis, Deuteronomio y Proverbios actualizan todo lo que ves aquí.",
+   "schedule": "Todos los días 6:23 am",
+   "next": "2026-11-30T06:23:00-07:00",
+   "last": "2026-11-29T06:24:00-07:00",
+   "lastOk": true,
+   "color": "#e8b931",
+   "mark": "O",
+   "kpis": [],
+   "funnel": [],
+   "interested": 0,
+   "say": [
+    "Hice mi primera ronda sola: 6 apps revisadas y 3 tareas propuestas.",
+    "Nada en rojo; Sonec y las 3 páginas con Analytics ya mandan datos."
+   ],
+   "actions": [],
+   "links": [
+    [
+     "Pizarrón y acciones",
+     "https://claude.ai/artifact/KTLGpVTExSG2vyrRCDHseB#acciones"
+    ]
+   ],
+   "zone": "center"
+  },
+  {
+   "name": "Implementador de ideas aprobadas",
+   "biz": "Esta oficina",
+   "what": "Hace lo que apruebas con el botón Hacerlo: borradores o ramas de prueba, nunca publica.",
+   "schedule": "Cada 3 horas de 7 am a 10 pm",
+   "next": "2026-11-29T07:17:00-07:00",
+   "last": "2026-11-28T22:18:00-07:00",
+   "lastOk": true,
+   "color": "#14b8a6",
+   "mark": "I",
+   "kpis": [
+    [
+     "Sugeridas",
+     3
+    ],
+    [
+     "Aprobadas",
+     0
+    ],
+    [
+     "Listas",
+     0
+    ]
+   ],
+   "say": [
+    "Anoche no había nada aprobado.",
+    "Hay 3 ideas sugeridas esperando tu Hacerlo."
+   ],
+   "actions": [
+    {
+     "title": "Revisar las 3 ideas sugeridas",
+     "why": "Genesis propuso 3 tareas pequeñas; solo se hacen si las apruebas.",
+     "link": "https://claude.ai/artifact/KTLGpVTExSG2vyrRCDHseB#acciones",
+     "prio": 2
+    }
+   ],
+   "links": [
+    [
+     "Cola de trabajo",
+     "https://claude.ai/artifact/KTLGpVTExSG2vyrRCDHseB#acciones"
+    ]
+   ],
+   "zone": "center",
+   "funnel": [],
+   "interested": 0,
+   "id": "implementador"
+  },
   {
    "id": "prospectos",
    "name": "Buscador de prospectos",
@@ -404,7 +731,7 @@
      11
     ],
     [
-     "Demo listo",
+     "Demo lista",
      3
     ],
     [
@@ -424,24 +751,29 @@
      0
     ],
     [
+     "Propuesta",
+     0
+    ],
+    [
      "Ganados",
      0
     ]
    ],
    "interested": 0,
    "say": [
-    "3 demos nuevos listos para mandar: CB Homes, Pro Utah y Fowler."
+    "Tengo 17 prospectos: 11 esperan su demo y 3 demos están listos.",
+    "Mañana lunes busco más en Thumbtack y Marketplace."
    ],
    "actions": [
     {
-     "title": "Mandar los 3 demos nuevos",
-     "why": "Ya estan publicados; falta tu email personal a cada uno.",
+     "title": "Revisar que salgan los emails del lunes",
+     "why": "Hay emails programados para mañana; el martes y miércoles hay recordatorios para confirmarlos.",
      "link": "https://app.notion.com/p/426014f5e56a818f9241ecf30614dcd2",
-     "prio": 1
+     "prio": 2
     },
     {
      "title": "Armar demos para los 11 que faltan",
-     "why": "Sin demo no hay seguimiento.",
+     "why": "Sin demo no hay seguimiento. Te propuse 2 en la cola.",
      "link": "https://app.notion.com/p/426014f5e56a818f9241ecf30614dcd2",
      "prio": 2
     }
@@ -482,8 +814,8 @@
    "funnel": [],
    "interested": 0,
    "say": [
-    "Hoy no toca ningún seguimiento.",
-    "Te aviso apenas alguien abra su demo."
+    "Nadie ha abierto su demo todavía (solo tus pruebas).",
+    "El primer seguimiento toca el 3 de diciembre."
    ],
    "actions": [],
    "links": [
@@ -526,20 +858,21 @@
    "funnel": [],
    "interested": 0,
    "say": [
-    "La cola está vacía: agrega casas para que mañana haga otro Reel."
+    "La cola sigue vacía: hoy no voy a poder hacer Reel.",
+    "Hay 1 video listo esperando que lo revises."
    ],
    "actions": [
     {
-     "title": "Agregar casas a 'Casas para promover'",
-     "why": "Sin casas pendientes, el Reel de mañana no se hace.",
-     "link": "https://app.notion.com/p/426014f5e56a81be95cfec35ab74fd88",
+     "title": "Agregar casas a la cola",
+     "why": "Sin casas pendientes, el Reel de hoy no se hace. Te propuse buscar candidatas.",
+     "link": "https://app.notion.com/p/426014f5e56a8186bdabe9969c0e707f",
      "prio": 1
     }
    ],
    "links": [
     [
-     "Configuración del Reel",
-     "https://app.notion.com/p/426014f5e56a81be95cfec35ab74fd88"
+     "Casas para promover",
+     "https://app.notion.com/p/426014f5e56a8186bdabe9969c0e707f"
     ]
    ],
    "zone": "re"
@@ -550,16 +883,22 @@
    "biz": "Aprendizaje",
    "what": "Mira y escucha los reels que guardas en Reel Inbox y anota ideas en Reel Insights.",
    "schedule": "Todos los días 8:47 pm",
-   "next": "2026-11-28T20:47:00-07:00",
-   "last": null,
-   "lastOk": null,
+   "next": "2026-11-29T20:47:00-07:00",
+   "last": "2026-11-28T21:34:00-07:00",
+   "lastOk": true,
    "color": "#a855f7",
    "mark": "V",
-   "kpis": [],
+   "kpis": [
+    [
+     "Revisados anoche",
+     11
+    ]
+   ],
    "funnel": [],
    "interested": 0,
    "say": [
-    "Esta noche reviso los reels nuevos."
+    "Anoche vi y escuché 11 reels y anoté las ideas en Reel Insights.",
+    "Esta noche reviso los nuevos que guardes."
    ],
    "actions": [],
    "links": [
@@ -585,7 +924,7 @@
    "funnel": [],
    "interested": 0,
    "say": [
-    "Mañana reviso tasas y música."
+    "Hoy a las 6:34 pm reviso tasas, música y resultados de la semana."
    ],
    "actions": [],
    "links": [
@@ -611,7 +950,7 @@
    "funnel": [],
    "interested": 0,
    "say": [
-    "El lunes reviso todos los sitios."
+    "Mañana lunes reviso los 4 sitios y las 2 bases."
    ],
    "actions": [],
    "links": [],
@@ -632,7 +971,7 @@
    "funnel": [],
    "interested": 0,
    "say": [
-    "El lunes te traigo el mercado de la semana."
+    "Mañana lunes te traigo tasas y noticias del mercado."
    ],
    "actions": [],
    "links": [],
@@ -653,7 +992,7 @@
    "funnel": [],
    "interested": 0,
    "say": [
-    "El último resumen salió bien el 23 de nov."
+    "El último resumen salió bien el 23 de nov; mañana mando el siguiente."
    ],
    "actions": [],
    "links": [
@@ -679,32 +1018,84 @@
    "funnel": [],
    "interested": 0,
    "say": [
-    "El 1 de diciembre reviso tus skills."
+    "El martes 1 de diciembre reviso tus skills."
    ],
    "actions": [],
    "links": [],
    "zone": "center"
   },
   {
-   "id": "oficina",
-   "name": "Ronda de la oficina",
-   "biz": "Esta oficina",
-   "what": "Genesis, Apocalipsis y Deuteronomio actualizan todo lo que ves aquí.",
-   "schedule": "Todos los días 6:23 am",
-   "next": "2026-11-29T06:23:00-07:00",
+   "name": "Recordatorio: confirmar 2 emails de Obra Digital",
+   "biz": "Obra Digital",
+   "what": "Revisa si salieron 2 emails programados y actualiza Notion.",
+   "schedule": "Una vez, mar 1 dic 9:00 am",
+   "next": "2026-12-01T09:00:00-07:00",
    "last": null,
    "lastOk": null,
-   "color": "#e8b931",
-   "mark": "O",
+   "color": "#fb923c",
+   "mark": "E",
+   "say": [
+    "El martes confirmo si salieron 2 emails del lunes."
+   ],
+   "links": [
+    [
+     "Ver leads en Notion",
+     "https://app.notion.com/p/426014f5e56a818f9241ecf30614dcd2"
+    ]
+   ],
+   "zone": "cl",
    "kpis": [],
    "funnel": [],
    "interested": 0,
+   "actions": [],
+   "id": "rec-email-1"
+  },
+  {
+   "name": "Recordatorio: confirmar 1 email de Obra Digital",
+   "biz": "Obra Digital",
+   "what": "Revisa si salió 1 email programado y actualiza Notion.",
+   "schedule": "Una vez, mié 2 dic 9:00 am",
+   "next": "2026-12-02T09:00:00-07:00",
+   "last": null,
+   "lastOk": null,
+   "color": "#fdba74",
+   "mark": "F",
    "say": [
-    "Mañana hago mi primera ronda sola."
+    "El miércoles confirmo si salió el último email."
    ],
+   "links": [
+    [
+     "Ver leads en Notion",
+     "https://app.notion.com/p/426014f5e56a818f9241ecf30614dcd2"
+    ]
+   ],
+   "zone": "cl",
+   "kpis": [],
+   "funnel": [],
+   "interested": 0,
+   "actions": [],
+   "id": "rec-email-2"
+  },
+  {
+   "name": "Recordatorio: mapa de barrios",
+   "biz": "Utah Home For Sale Deals",
+   "what": "Te pregunta si ya quieres empezar el mapa de barrios de Utah County.",
+   "schedule": "Una vez, hoy 10:12 am",
+   "next": "2026-11-29T10:12:00-07:00",
+   "last": null,
+   "lastOk": null,
+   "color": "#84cc16",
+   "mark": "B",
+   "say": [
+    "Hoy a las 10:12 te pregunto si empezamos el mapa de barrios."
+   ],
+   "zone": "re",
+   "kpis": [],
+   "funnel": [],
+   "interested": 0,
    "actions": [],
    "links": [],
-   "zone": "center"
+   "id": "rec-mapa"
   }
  ],
  "zones": [
@@ -725,48 +1116,48 @@
   }
  ],
  "prov": {
-  "summary": "Tienes unos 61 paquetes y 700 skills. Este mes usaste 6. Te digo cuál sirve para lo que tienes pendiente.",
+  "summary": "Hoy tienes 6 pendientes y para cada uno hay una skill lista.",
   "say": [
    "Tengo 6 skills para lo que tienes pendiente.",
-   "Hay un paquete que no usas: lo puedes apagar."
+   "El martes llega la revisión mensual de skills."
   ],
   "stats": "últimos 30 días",
   "recs": [
    {
-    "for": "Mandar los 3 demos de Obra Digital",
-    "skill": "growth-skills:cold-email",
-    "why": "revisa el asunto y el primer párrafo antes de programarlos",
-    "prompt": "Revisa mis 3 borradores de demo de Obra Digital con la skill cold-email antes de programarlos"
+    "for": "La cola de casas para reels está vacía",
+    "skill": "listing-launcher",
+    "why": "de una casa con fotos reales saca reel, captions y DMs",
+    "prompt": "Lanza este listing con listing-launcher: (link de la casa)"
    },
    {
-    "for": "Cuando alguien abra su demo",
-    "skill": "Obra Digital Call Kit",
-    "why": "guion de llamada y respuestas a objeciones",
-    "prompt": "Alguien abrió su demo de Obra Digital: prepárame la llamada con el Call Kit"
+    "for": "Armar demos para prospectos de Obra Digital",
+    "skill": "client-prospector:buscar-clientes",
+    "why": "audita su web y prepara el ángulo del demo",
+    "prompt": "Prepara el demo y el ángulo para 2 prospectos de Obra Digital en estado Researched"
    },
    {
-    "for": "Sonec y C Plus sin uso o con avisos",
+    "for": "Primeros datos de uso de Sonec",
     "skill": "client-insights:reporte-dueno",
     "why": "reporte corto para el dueño con 3 sugerencias",
-    "prompt": "Haz el reporte semanal de uso de Sonec para Victor con client-insights"
+    "prompt": "Haz el reporte de uso de Sonec para el dueño con client-insights"
+   },
+   {
+    "for": "Avisos de seguridad de C Plus",
+    "skill": "skills-oficiales:supabase",
+    "why": "guía oficial para revisar permisos y funciones",
+    "prompt": "Revisa los avisos de seguridad de C Plus con la skill oficial de Supabase y propón cambios en una rama"
+   },
+   {
+    "for": "Revisar emails antes de que salgan el lunes",
+    "skill": "growth-skills:cold-email",
+    "why": "asunto y primer párrafo más claros",
+    "prompt": "Revisa mis borradores de Obra Digital programados para el lunes con la skill cold-email"
    },
    {
     "for": "Antes de mandar cualquier app a un cliente",
     "skill": "revisor-entrega",
     "why": "celular, seguridad, inglés y español",
-    "prompt": "Revisa la app de C Plus antes de entregarla con revisor-entrega"
-   },
-   {
-    "for": "La cola de casas para reels está vacía",
-    "skill": "listing-launcher",
-    "why": "de una casa con fotos saca reel, captions y DMs",
-    "prompt": "Lanza este listing con listing-launcher: (dirección y fotos)"
-   },
-   {
-    "for": "Subir Circl a la App Store",
-    "skill": "skills-oficiales:oficiales-start",
-    "why": "guías oficiales de Expo y Supabase",
-    "prompt": "Usa las skills oficiales para revisar qué le falta a Circl para la App Store"
+    "prompt": "Revisa la app de Sonec antes de entregarla con revisor-entrega"
    }
   ],
   "used": [
@@ -801,6 +1192,6 @@
     "why": "sin uso en un mes y se cruza con growth-skills e instagram"
    }
   ],
-  "updated": "2026-11-28T18:50:00-07:00"
+  "updated": "2026-11-29T06:40:00-07:00"
  }
 }
