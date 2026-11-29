@@ -248,7 +248,15 @@
     scene.add(new T.HemisphereLight(0xdfe8ff, 0x1a2040, 0.9));
     const sun = new T.DirectionalLight(0xffffff, 0.75); sun.position.set(8, 16, 6); sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16 }); scene.add(sun);
-    const M = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.7 }, o || {}));
+    let STYLE = 'clasico'; try { STYLE = localStorage.getItem('ofStyle') || 'clasico'; } catch (e) {}
+    const ANIME = STYLE === 'anime';
+    const grad = (() => { const d = new Uint8Array([90, 170, 255]); const t = new T.DataTexture(d, 3, 1, T.LuminanceFormat); t.minFilter = t.magFilter = T.NearestFilter; t.needsUpdate = true; return t; })();
+    const M = (c, o) => ANIME ? new T.MeshToonMaterial(Object.assign({ color: c, gradientMap: grad }, o ? { emissive: o.emissive || 0x000000, emissiveIntensity: o.emissiveIntensity || 1 } : {})) : new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.7 }, o || {}));
+    const INK = new T.MeshBasicMaterial({ color: 0x14101e, side: T.BackSide });
+    const ink = (mesh, k) => { if (!ANIME) return mesh; const o = new T.Mesh(mesh.geometry, INK); o.scale.setScalar(k || 1.08); mesh.add(o); return mesh; };
+    { const b = document.createElement('button'); b.className = 'styleBtn'; b.type = 'button'; b.textContent = ANIME ? 'Estilo: anime' : 'Estilo: clásico';
+      b.setAttribute('aria-label', 'Cambiar el estilo de los avatares'); b.style.cssText = 'position:absolute;right:10px;top:10px;z-index:3;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(11,16,32,.75);color:#fff;font:600 13px inherit;cursor:pointer';
+      b.addEventListener('click', () => { try { localStorage.setItem('ofStyle', ANIME ? 'clasico' : 'anime'); } catch (e) {} location.reload(); }); fig.appendChild(b); }
     const box = (w, h, d, c) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), M(c)); m.castShadow = m.receiveShadow = true; return m; };
 
     const core = new T.Mesh(new T.SphereGeometry(1.1, 32, 20), new T.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x38bdf8, emissiveIntensity: 0.9 }));
@@ -269,16 +277,7 @@
       return new T.CanvasTexture(c);
     };
 
-    function makePerson(a) {
-      const g = new T.Group(); const body = M(a.body), skin = M(a.color);
-      const rig = new T.Group(); g.add(rig);
-      const legs = [-0.17, 0.17].map((x) => { const l = new T.Mesh(new T.BoxGeometry(0.2, 0.55, 0.22), body); l.position.set(x, 0.28, 0); l.castShadow = true; rig.add(l); return l; });
-      const torso = new T.Mesh(new T.BoxGeometry(0.72, 0.78, 0.46), body); torso.position.y = 0.95; torso.castShadow = true; rig.add(torso);
-      const logo = new T.Mesh(new T.PlaneGeometry(0.42, 0.42), new T.MeshBasicMaterial({ map: badge(a.mark, a.color), transparent: true })); logo.position.set(0, 1.0, 0.235); rig.add(logo);
-      const arms = [-1, 1].map((s) => { const p = new T.Group(); p.position.set(0.47 * s, 1.27, 0); const m = new T.Mesh(new T.BoxGeometry(0.18, 0.62, 0.2), body); m.position.y = -0.3; m.castShadow = true; p.add(m);
-        const h = new T.Mesh(new T.BoxGeometry(0.17, 0.17, 0.17), skin); h.position.y = -0.66; p.add(h); rig.add(p); return p; });
-      const head = new T.Mesh(new T.BoxGeometry(0.62, 0.58, 0.58), skin); head.position.y = 1.68; head.castShadow = true; rig.add(head);
-      [-0.13, 0.13].forEach((x) => { const e = new T.Mesh(new T.BoxGeometry(0.08, 0.1, 0.02), M(0x0b1020)); e.position.set(x, 1.72, 0.3); rig.add(e); });
+    function addProps(a, rig, arms, g) {
       const P = a.prop;
       if (P === 'hardhat') { const hat = new T.Mesh(new T.CylinderGeometry(0.36, 0.42, 0.22, 16), M(0xf2a33a)); hat.position.y = 2.04; rig.add(hat); }
       if (P === 'hammer') { const h = new T.Group(); const st = box(0.06, 0.5, 0.06, 0x8b5a2b); st.position.y = -0.25; const hd = box(0.26, 0.12, 0.12, 0x9aa4b2); hd.position.y = -0.48; h.add(st, hd); h.position.set(0, -0.62, 0.05); arms[1].add(h); }
@@ -289,7 +288,49 @@
       if (P === 'house') { const hs = new T.Group(); const w = box(0.28, 0.22, 0.24, 0xfbfbf2); const r = new T.Mesh(new T.ConeGeometry(0.24, 0.18, 4), M(0x3f9a62)); r.position.y = 0.2; r.rotation.y = Math.PI / 4; hs.add(w, r); hs.position.set(0, -0.78, 0.15); arms[1].add(hs); }
       if (P === 'halo') { const ring = new T.Mesh(new T.TorusGeometry(0.36, 0.05, 8, 32), new T.MeshBasicMaterial({ color: 0xe8b931 })); ring.rotation.x = Math.PI / 2; ring.position.y = 2.2; rig.add(ring); }
       if (P === 'book') { const bk = box(0.36, 0.46, 0.08, 0xf2ead2); bk.position.set(0, -0.62, 0.15); arms[1].add(bk); }
-      if (P === 'bulb') { const bl = new T.Mesh(new T.SphereGeometry(0.18, 16, 12), new T.MeshBasicMaterial({ color: 0xfde68a })); bl.position.y = 2.35; rig.add(bl); g.userData.bulb = bl; }
+      if (P === 'bulb') { const bl = new T.Mesh(new T.SphereGeometry(0.18, 16, 12), new T.MeshBasicMaterial({ color: 0xfde68a })); bl.position.y = 2.35; rig.add(bl); if (g) g.userData.bulb = bl; }
+    }
+    function makeAnime(a) {
+      const g = new T.Group(); const outfit = M(a.body), hairC = new T.Color(a.color), skin = M(0xffe2cc);
+      const hair = M(hairC.clone().lerp(new T.Color(0x000000), 0.08));
+      const rig = new T.Group(); g.add(rig);
+      const legs = [-0.14, 0.14].map((x) => { const l = ink(new T.Mesh(new T.CylinderGeometry(0.09, 0.08, 0.42, 10), outfit)); l.position.set(x, 0.21, 0); rig.add(l); return l; });
+      const torso = ink(new T.Mesh(new T.CylinderGeometry(0.28, 0.36, 0.62, 16), outfit)); torso.position.y = 0.72; torso.castShadow = true; rig.add(torso);
+      const logo = new T.Mesh(new T.CircleGeometry(0.17, 24), new T.MeshBasicMaterial({ map: badge(a.mark, a.color) })); logo.position.set(0, 0.76, 0.33); logo.rotation.x = -0.12; rig.add(logo);
+      const arms = [-1, 1].map((sd) => { const p = new T.Group(); p.position.set(0.36 * sd, 0.98, 0); const m = ink(new T.Mesh(new T.CylinderGeometry(0.07, 0.065, 0.46, 10), outfit)); m.position.y = -0.23; p.add(m);
+        const h = ink(new T.Mesh(new T.SphereGeometry(0.09, 12, 10), skin)); h.position.y = -0.5; p.add(h); p.rotation.z = 0.15 * sd; rig.add(p); return p; });
+      const head = new T.Group(); head.position.y = 1.52; rig.add(head);
+      const face = ink(new T.Mesh(new T.SphereGeometry(0.5, 28, 20), skin), 1.05); face.scale.set(1, 0.94, 0.92); face.castShadow = true; head.add(face);
+      const cap = ink(new T.Mesh(new T.SphereGeometry(0.54, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.56), hair), 1.04); cap.position.set(0, 0.06, -0.04); cap.rotation.x = -0.25; head.add(cap);
+      [-0.3, -0.1, 0.1, 0.3].forEach((x, i) => { const f = new T.Mesh(new T.ConeGeometry(0.12, 0.34, 8), hair); f.position.set(x, 0.2, 0.36); f.rotation.set(Math.PI + 0.5, 0, (i - 1.5) * 0.25); head.add(f); });
+      [-1, 1].forEach((sd) => { const t2 = new T.Mesh(new T.ConeGeometry(0.13, 0.5, 8), hair); t2.position.set(0.44 * sd, -0.12, -0.02); t2.rotation.z = Math.PI - 0.15 * sd; head.add(t2); });
+      const white = new T.MeshBasicMaterial({ color: 0xffffff }), iris = new T.MeshBasicMaterial({ color: new T.Color(a.color).lerp(new T.Color(0x0b1020), 0.45) }), dark = new T.MeshBasicMaterial({ color: 0x14101e });
+      [-0.17, 0.17].forEach((x) => { const e = new T.Group(); e.position.set(x, -0.02, 0.445);
+        const w = new T.Mesh(new T.CircleGeometry(0.1, 20), white); w.scale.y = 1.35; const ir = new T.Mesh(new T.CircleGeometry(0.075, 20), iris); ir.scale.y = 1.3; ir.position.set(0, -0.02, 0.002);
+        const pu = new T.Mesh(new T.CircleGeometry(0.035, 16), dark); pu.position.set(0, -0.02, 0.004); const hl = new T.Mesh(new T.CircleGeometry(0.025, 12), white); hl.position.set(0.03, 0.04, 0.006);
+        const lid = new T.Mesh(new T.PlaneGeometry(0.22, 0.03), dark); lid.position.set(0, 0.135, 0.005); e.add(w, ir, pu, hl, lid); e.rotation.y = x * 0.9; head.add(e); });
+      [-0.3, 0.3].forEach((x) => { const bl = new T.Mesh(new T.CircleGeometry(0.06, 16), new T.MeshBasicMaterial({ color: 0xff9db0, transparent: true, opacity: 0.6 })); bl.position.set(x, -0.16, 0.41); bl.rotation.y = x * 0.9; head.add(bl); });
+      const mouth = new T.Mesh(new T.TorusGeometry(0.05, 0.012, 6, 12, Math.PI), dark); mouth.position.set(0, -0.2, 0.46); mouth.rotation.z = Math.PI; head.add(mouth);
+      return { g, rig, arms, legs, head, outfit, skin };
+    }
+    function makePerson(a) {
+      if (ANIME) {
+        const { g, rig, arms, legs, head } = makeAnime(a);
+        const before = rig.children.length; addProps(a, rig, arms, g);
+        rig.children.slice(before).forEach((c) => { if (c.position.y > 1.9) c.position.y += 0.3; });
+        const halo = new T.Mesh(new T.TorusGeometry(0.22, 0.04, 8, 24), new T.MeshBasicMaterial({ color: COLORS[a.health] || COLORS.unk })); halo.rotation.x = Math.PI / 2; halo.position.y = 2.75; g.add(halo);
+        Object.assign(g.userData, { id: a.id, rig, arms, legs, head, halo, a }); g.traverse((o) => (o.userData.id = a.id)); return g;
+      }
+      const g = new T.Group(); const body = M(a.body), skin = M(a.color);
+      const rig = new T.Group(); g.add(rig);
+      const legs = [-0.17, 0.17].map((x) => { const l = new T.Mesh(new T.BoxGeometry(0.2, 0.55, 0.22), body); l.position.set(x, 0.28, 0); l.castShadow = true; rig.add(l); return l; });
+      const torso = new T.Mesh(new T.BoxGeometry(0.72, 0.78, 0.46), body); torso.position.y = 0.95; torso.castShadow = true; rig.add(torso);
+      const logo = new T.Mesh(new T.PlaneGeometry(0.42, 0.42), new T.MeshBasicMaterial({ map: badge(a.mark, a.color), transparent: true })); logo.position.set(0, 1.0, 0.235); rig.add(logo);
+      const arms = [-1, 1].map((s) => { const p = new T.Group(); p.position.set(0.47 * s, 1.27, 0); const m = new T.Mesh(new T.BoxGeometry(0.18, 0.62, 0.2), body); m.position.y = -0.3; m.castShadow = true; p.add(m);
+        const h = new T.Mesh(new T.BoxGeometry(0.17, 0.17, 0.17), skin); h.position.y = -0.66; p.add(h); rig.add(p); return p; });
+      const head = new T.Mesh(new T.BoxGeometry(0.62, 0.58, 0.58), skin); head.position.y = 1.68; head.castShadow = true; rig.add(head);
+      [-0.13, 0.13].forEach((x) => { const e = new T.Mesh(new T.BoxGeometry(0.08, 0.1, 0.02), M(0x0b1020)); e.position.set(x, 1.72, 0.3); rig.add(e); });
+      addProps(a, rig, arms, g);
       const halo = new T.Mesh(new T.TorusGeometry(0.22, 0.04, 8, 24), new T.MeshBasicMaterial({ color: COLORS[a.health] || COLORS.unk })); halo.rotation.x = Math.PI / 2; halo.position.y = 2.75; g.add(halo);
       Object.assign(g.userData, { id: a.id, rig, arms, legs, head, halo, a });
       g.traverse((o) => (o.userData.id = a.id));
