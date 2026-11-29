@@ -146,6 +146,13 @@ button.stat span:after{content:" ›";opacity:.6}
 .tag3d.dim{opacity:.3}
 .tag3d.robot{background:#0f1a3acc;border-color:#60a5fa55}
 .tag3d.robot b{font-size:11px}
+.tag3d{transition:opacity .2s}
+.tag3d.hid{opacity:0;pointer-events:none}
+.tag3d .mk{display:none;font-style:normal}
+.tag3d.quiet{padding:3px 8px}
+.tag3d.mini{padding:2px;border-radius:999px}
+.tag3d.mini .mk{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;font:700 10px/1 "Space Grotesk";color:#0b1020}
+.tag3d.mini b,.tag3d.mini span{display:none}
 .qrow small+small{color:var(--text);opacity:.8}
 .funnel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:grid;gap:8px}
 .fr{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px}
@@ -401,7 +408,7 @@ button.stat span:after{content:" ›";opacity:.6}
 </section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="office.js?v=7"></script>
+<script src="office.js?v=8"></script>
 <footer>Hecho con Claude para Cristian · 28 nov 2026</footer>
 </div>
 

@@ -499,9 +499,45 @@
       el.innerHTML = `<span class="dot" style="background:${esc(z.color)}"></span>${esc(z.name)}`; el.setAttribute('aria-label', 'Ver la zona ' + z.name); fig.appendChild(el);
       return { el, pos: new T.Vector3(Math.sin(z.mid) * 15.6, 0.2, Math.cos(z.mid) * 15.6) }; });
     const tags = people.map((p) => { const el = document.createElement('button'); el.className = 'tag3d' + (p.userData.robot ? ' robot' : ''); if (p.userData.robot) el.dataset.task = p.userData.id; else el.dataset.open = p.userData.id;
-      el.innerHTML = `<b>${esc(p.userData.a.name)}</b><span>${esc((p.userData.a.say || [])[0] || '')}</span>`;
-      if (!['alert', 'sleeping', 'nodata', 'patrol', 'idea', 'celebrating'].includes(p.userData.a.mode) && !(p.userData.robot && p.userData.a.health === 'warn')) el.classList.add('quiet');
-      fig.appendChild(el); return { el, p, n: 0 }; });
+      const a = p.userData.a; el.setAttribute('aria-label', a.name);
+      el.innerHTML = `<i class="mk" style="background:${esc(a.color)}">${esc(a.mark || a.name[0])}</i><b>${esc(a.name)}</b><span>${esc((a.say || [])[0] || '')}</span>`;
+      el.classList.add('quiet');
+      const loud = ['alert', 'sleeping', 'idea', 'celebrating'].includes(a.mode) || p.userData.walk || (p.userData.robot && (a.health === 'warn' || a.health === 'bad'));
+      const prio = p.userData.robot ? (loud ? 30 : 20) : a.id === 'genesis' ? 66 : a.bible ? 60 : loud ? 80 : 50;
+      const t = { el, p, n: 0, prio, loud, x: 0, y: 0, w: 0, h: 0, hover: false };
+      el.addEventListener('pointerenter', () => { t.hover = true; }); el.addEventListener('pointerleave', () => { t.hover = false; });
+      el.addEventListener('focus', () => { t.hover = true; }); el.addEventListener('blur', () => { t.hover = false; });
+      fig.appendChild(el); return t; });
+    // ordenar carteles: el mas importante gana, los demas se achican o se esconden si se pisan
+    let frameN = 0;
+    function declutter() {
+      frameN++;
+      const zoomed = cur.zoom > 1.45;
+      const ranked = tags.slice().sort((a, b) => ((b.p.userData.id === selected ? 1000 : 0) + (b.hover ? 900 : 0) + b.prio) - ((a.p.userData.id === selected ? 1000 : 0) + (a.hover ? 900 : 0) + a.prio));
+      let louds = 0;
+      ranked.forEach((t) => { const sel = t.p.userData.id === selected; const talk = sel || t.hover || (t.loud && !t.p.userData.robot && louds < 2 && !selected);
+        if (talk && !sel && !t.hover) louds++;
+        const mini = !!t.p.userData.robot && !zoomed && !sel && !t.hover, key = (talk ? 1 : 0) + (mini ? 2 : 0);
+        if (key !== t.key) { t.el.classList.toggle('quiet', !talk); t.el.classList.toggle('mini', mini); t.key = key; t.w = t.el.offsetWidth; t.h = t.el.offsetHeight; } });
+      if (frameN % 30 === 1) tags.forEach((t) => { t.w = t.el.offsetWidth; t.h = t.el.offsetHeight; });
+      const W = fig.clientWidth, H = fig.clientHeight;
+      // zonas sin tapar los botones: se quedan dentro de la escena
+      const placed = [{ x: W - 62, y: H - 170, w: 62, h: 170 }, { x: 0, y: 0, w: W, h: 52 }];
+      ztags.forEach((z) => { const zw = z.w || (z.w = z.el.offsetWidth), zh = z.h || (z.h = z.el.offsetHeight);
+        let x = Math.min(W - zw / 2 - 70, Math.max(zw / 2 + 8, z.x)), y = Math.min(H - zh / 2 - 34, Math.max(zh / 2 + 58, z.y));
+        z.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; placed.push({ x: x - zw / 2, y: y - zh / 2, w: zw, h: zh }); });
+      const hit = (a) => placed.some((b) => a.x < b.x + b.w + 4 && a.x + a.w + 4 > b.x && a.y < b.y + b.h + 3 && a.y + a.h + 3 > b.y);
+      ranked.forEach((t) => {
+        if (t.behind) { t.el.classList.add('hid'); return; }
+        let box = { x: t.x - t.w / 2, y: t.y - t.h, w: t.w, h: t.h }, dy = 0;
+        if (hit(box) && t.key & 1 && !(t.p.userData.id === selected || t.hover)) { t.el.classList.add('quiet'); t.key &= ~1; t.w = t.el.offsetWidth; t.h = t.el.offsetHeight; box = { x: t.x - t.w / 2, y: t.y - t.h, w: t.w, h: t.h }; }
+        if (hit(box)) { const b2 = Object.assign({}, box, { y: box.y - t.h - 4 }); if (!hit(b2)) { box = b2; dy = -t.h - 4; } }
+        const free = !hit(box), must = t.p.userData.id === selected || t.hover;
+        t.el.classList.toggle('hid', !free && !must);
+        if (free || must) placed.push(box);
+        t.el.style.transform = `translate(${t.x}px,${t.y + dy}px) translate(-50%,-100%)`;
+      });
+    }
     setInterval(() => tags.forEach((t) => { const s = t.p.userData.a.say || []; if (s.length > 1) { t.n = (t.n + 1) % s.length; t.el.querySelector('span').textContent = s[t.n]; } }), 5000);
 
     // camara: gira, se acerca y vuela a una sala
@@ -588,8 +624,8 @@
           if (!calm) { u.rig.position.y = 0.12 + Math.sin(t * 2 + i) * 0.08; u.bulb.material.opacity = 1; u.bulb.scale.setScalar(u.a.health === 'warn' || u.a.health === 'bad' ? 1 + Math.abs(Math.sin(t * 5)) * 0.6 : 1);
             u.visor.material.color.setHSL(0.55, 0.9, u.a.last ? 0.55 + Math.sin(t * 3 + i) * 0.15 : 0.25);
             if (u.a.last) { u.arms[0].rotation.x = Math.sin(t * 6 + i) * 0.5; u.arms[1].rotation.x = -Math.sin(t * 6 + i) * 0.5; } }
-          const tg = tags[i]; v3.set(0, 2.5, 0); p.localToWorld(v3); v3.project(cam);
-          tg.el.style.transform = `translate(${(v3.x * 0.5 + 0.5) * fig.clientWidth}px,${(-v3.y * 0.5 + 0.5) * fig.clientHeight}px) translate(-50%,-100%)`;
+          const tg = tags[i]; v3.set(0, 2.5, 0); p.localToWorld(v3); v3.project(cam); tg.behind = v3.z > 1 || Math.abs(v3.x) > 1.1 || Math.abs(v3.y) > 1.1;
+          tg.x = (v3.x * 0.5 + 0.5) * fig.clientWidth; tg.y = (-v3.y * 0.5 + 0.5) * fig.clientHeight;
           tg.el.classList.toggle('sel', sel); return;
         }
         u.halo.position.y = 2.75 + Math.sin(t * 2 + i) * 0.06; u.halo.rotation.z = t;
@@ -614,17 +650,18 @@
           if (u.orb) { u.orb.rotation.y = t * 1.5; u.orb.position.y = 2.4 + Math.sin(t * 2) * 0.1; }
           if (u.id === 'genesis' && talking) { u.arms[0].rotation.x = -0.6 + Math.sin(t * 7) * 0.4; u.rig.position.y = Math.abs(Math.sin(t * 9)) * 0.05; }
         }
-        const tg = tags[i]; v3.set(0, 3.6, 0); p.localToWorld(v3); v3.project(cam);
-        tg.el.style.transform = `translate(${(v3.x * 0.5 + 0.5) * fig.clientWidth}px,${(-v3.y * 0.5 + 0.5) * fig.clientHeight}px) translate(-50%,-100%)`;
+        const tg = tags[i]; v3.set(0, 3.6, 0); p.localToWorld(v3); v3.project(cam); tg.behind = v3.z > 1 || Math.abs(v3.x) > 1.1 || Math.abs(v3.y) > 1.1;
+        tg.x = (v3.x * 0.5 + 0.5) * fig.clientWidth; tg.y = (-v3.y * 0.5 + 0.5) * fig.clientHeight;
         tg.el.classList.toggle('sel', sel);
       });
-      ztags.forEach((z) => { v3.copy(z.pos).project(cam); z.el.style.transform = `translate(${(v3.x * 0.5 + 0.5) * fig.clientWidth}px,${(-v3.y * 0.5 + 0.5) * fig.clientHeight}px) translate(-50%,-50%)`; z.el.classList.toggle('on', zoneOn === z.el.dataset.zone); });
+      ztags.forEach((z) => { v3.copy(z.pos).project(cam); z.x = (v3.x * 0.5 + 0.5) * fig.clientWidth; z.y = (-v3.y * 0.5 + 0.5) * fig.clientHeight; z.el.classList.toggle('on', zoneOn === z.el.dataset.zone); });
       if (!calm && gen && !talking) {
         const pos = gen.position, d = target.clone().sub(pos); d.y = 0; const dist = d.length();
         if (dist > 0.1) { d.normalize(); pos.addScaledVector(d, Math.min(dist, dt * 2.6)); gen.rotation.y = Math.atan2(d.x, d.z);
           const sw = Math.sin(t * 10) * 0.5; gen.userData.legs[0].rotation.x = sw; gen.userData.legs[1].rotation.x = -sw; gen.userData.arms[0].rotation.x = -sw; gen.userData.arms[1].rotation.x = sw; }
         else { gen.userData.legs.forEach((l) => (l.rotation.x = 0)); gen.userData.arms[1].rotation.x = -1.2; if (t > stopUntil) nextStop(t); }
       }
+      declutter();
       R.render(scene, cam);
     })(0);
   }
