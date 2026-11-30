@@ -1,0 +1,21 @@
+name: Monitor de sitios
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: monitor
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Revisar sitios
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/monitor.py
