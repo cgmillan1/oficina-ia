@@ -1,6 +1,6 @@
 {
- "updated": "2026-11-30T06:50:00-07:00",
- "by": "Genesis, ronda automática (avisos de rendimiento de Supabase no revisados; sitios verificados por el monitor de 5 minutos)",
+ "updated": "2026-12-01T06:28:00-07:00",
+ "by": "Genesis, ronda automática (avisos de rendimiento de Supabase no revisados; la revisión mensual de skills todavía no corre hoy, así que Proverbios mantiene su lista de uso)",
  "note": "Este archivo es público: solo lleva estados generales. Los detalles de seguridad quedan en Supabase.",
  "apps": [
   {
@@ -18,11 +18,11 @@
    "health": "warn",
    "usage7": 77,
    "usagePrev7": 0,
-   "lastActivityDays": 2,
+   "lastActivityDays": 3,
    "say": [
-    "77 clics esta semana, pero nadie entra desde el sábado.",
-    "Sigue el aviso: hubo 2 pedidos de cambio de contraseña.",
-    "Mis ajustes de seguridad siguen en amarillo, nada en rojo."
+    "77 clics la semana pasada, pero nadie entra desde el sábado: ya van 3 días.",
+    "Hubo 2 pedidos de cambio de contraseña; vale la pena preguntar si alguien no pudo entrar.",
+    "Mis avisos de seguridad siguen en amarillo, nada en rojo."
    ],
    "actions": [
     {
@@ -45,10 +45,6 @@
     }
    ],
    "daily": [
-    {
-     "d": "11-17",
-     "n": 0
-    },
     {
      "d": "11-18",
      "n": 0
@@ -100,6 +96,10 @@
     {
      "d": "11-30",
      "n": 0
+    },
+    {
+     "d": "12-01",
+     "n": 0
     }
    ],
    "topEvents": [
@@ -146,10 +146,10 @@
    "health": "warn",
    "usage7": 12,
    "usagePrev7": 0,
-   "lastActivityDays": 2,
+   "lastActivityDays": 3,
    "say": [
-    "12 clics el sábado en el portal del cliente; desde entonces nada.",
-    "Si fuiste tú probando, todavía falta que el dueño me use de verdad."
+    "12 clics el sábado en el portal del cliente y nada desde entonces.",
+    "Si en 2 días nadie entra, te propongo escribirle al dueño."
    ],
    "actions": [
     {
@@ -167,10 +167,6 @@
     }
    ],
    "daily": [
-    {
-     "d": "11-17",
-     "n": 0
-    },
     {
      "d": "11-18",
      "n": 0
@@ -222,6 +218,10 @@
     {
      "d": "11-30",
      "n": 0
+    },
+    {
+     "d": "12-01",
+     "n": 0
     }
    ],
    "zone": "cl",
@@ -256,19 +256,22 @@
    "tracking": true,
    "health": "ok",
    "usage7": 1,
-   "lastActivityDays": 2,
+   "lastActivityDays": 3,
    "say": [
-    "1 visita esta semana y 1 auto visto.",
-    "Nadie ha tocado Instagram ni WhatsApp desde el sitio todavía."
+    "1 visita esta semana y 1 auto visto, el sábado.",
+    "Nadie ha tocado WhatsApp ni Instagram desde el sitio todavía."
    ],
-   "actions": [],
+   "actions": [
+    {
+     "title": "Revisar el botón de WhatsApp fijo en una rama",
+     "why": "Hay visitas y autos vistos, pero ningún clic a WhatsApp. Te propuse una prueba en rama.",
+     "link": "https://claude.ai/artifact/KTLGpVTExSG2vyrRCDHseB#acciones",
+     "prio": 3
+    }
+   ],
    "usagePrev7": 0,
    "zone": "cl",
    "daily": [
-    {
-     "d": "11-17",
-     "n": 0
-    },
     {
      "d": "11-18",
      "n": 0
@@ -319,6 +322,10 @@
     },
     {
      "d": "11-30",
+     "n": 0
+    },
+    {
+     "d": "12-01",
      "n": 0
     }
    ],
@@ -351,10 +358,10 @@
    "site": "https://cgmillan1.github.io/petit-atelier-events/",
    "tracking": true,
    "health": "ok",
-   "usage7": 3,
+   "usage7": 4,
    "lastActivityDays": 1,
    "say": [
-    "3 visitas esta semana; la última fue ayer.",
+    "4 visitas esta semana; la última fue ayer.",
     "Igual necesito base de datos para que las reservas lleguen de verdad."
    ],
    "actions": [
@@ -369,10 +376,6 @@
    "usagePrev7": 0,
    "zone": "cl",
    "daily": [
-    {
-     "d": "11-17",
-     "n": 0
-    },
     {
      "d": "11-18",
      "n": 0
@@ -423,6 +426,10 @@
     },
     {
      "d": "11-30",
+     "n": 1
+    },
+    {
+     "d": "12-01",
      "n": 0
     }
    ],
@@ -435,12 +442,12 @@
     {
      "event": "session_start",
      "label": "Empezar visita",
-     "n": 2
+     "n": 3
     },
     {
-     "event": "view",
-     "label": "Ver un artículo",
-     "n": 1
+     "event": "user_engagement",
+     "label": "Quedarse leyendo",
+     "n": 2
     },
     {
      "event": "first_visit",
@@ -448,8 +455,8 @@
      "n": 1
     },
     {
-     "event": "user_engagement",
-     "label": "Quedarse leyendo",
+     "event": "view",
+     "label": "Ver un artículo",
      "n": 1
     }
    ]
@@ -485,7 +492,7 @@
    "tracking": true,
    "health": "ok",
    "usage7": 2,
-   "lastActivityDays": 2,
+   "lastActivityDays": 3,
    "say": [
     "2 visitas esta semana y 1 persona vio la introducción.",
     "Todavía no llega ningún lead; te aviso apenas alguien termine el paso 1."
@@ -494,10 +501,6 @@
    "usagePrev7": 0,
    "zone": "re",
    "daily": [
-    {
-     "d": "11-17",
-     "n": 0
-    },
     {
      "d": "11-18",
      "n": 0
@@ -549,6 +552,10 @@
     {
      "d": "11-30",
      "n": 0
+    },
+    {
+     "d": "12-01",
+     "n": 0
     }
    ],
    "topEvents": [
@@ -571,10 +578,10 @@
   }
  ],
  "genesis": {
-  "summary": "Buenos días Cristian. Nada está caído y los sitios cargan bien. Hoy salieron tus dos primeros contactos de Obra Digital, la cola de casas tiene diez reels guardados por error en vez de casas, y te dejé dos tareas nuevas para aprobar.",
+  "summary": "Buenos días Cristian. Nada está en rojo. C Plus y Sonec llevan tres días sin uso, hay dos reels listos para que los revises y te dejé dos tareas nuevas para aprobar. Ojo: el buscador de prospectos y la revisión diaria de reels están en pausa porque necesitan tu computadora.",
   "say": [
-   "Ronda del lunes: nada en rojo, sitios arriba.",
-   "C Plus y Sonec sin uso desde el sábado."
+   "Ronda del martes: nada en rojo, sitios arriba.",
+   "2 tareas en pausa: necesitan tu computadora encendida."
   ]
  },
  "deut": {
@@ -637,8 +644,8 @@
    "biz": "Esta oficina",
    "what": "Genesis, Apocalipsis, Deuteronomio y Proverbios actualizan todo lo que ves aquí.",
    "schedule": "Todos los días 6:23 am",
-   "next": "2026-12-01T06:23:00-07:00",
-   "last": "2026-11-30T06:24:00-07:00",
+   "next": "2026-12-02T06:23:00-07:00",
+   "last": "2026-12-01T06:23:00-07:00",
    "lastOk": true,
    "color": "#e8b931",
    "mark": "O",
@@ -646,8 +653,8 @@
    "funnel": [],
    "interested": 0,
    "say": [
-    "Ronda del lunes: nada en rojo y te dejé 2 tareas nuevas para aprobar.",
-    "La cola de casas tiene 10 filas, pero son reels guardados por error."
+    "Ronda del martes: nada en rojo y te dejé 2 tareas nuevas para aprobar.",
+    "C Plus y Sonec llevan 3 días sin uso."
    ],
    "actions": [],
    "links": [
@@ -664,8 +671,8 @@
    "biz": "Esta oficina",
    "what": "Cada noche guarda la foto del día de la oficina y los domingos arma el resumen de tu semana.",
    "schedule": "Todos los días 8:41 pm",
-   "next": "2026-11-30T20:41:00-07:00",
-   "last": "2026-11-29T20:41:00-07:00",
+   "next": "2026-12-01T20:41:00-07:00",
+   "last": "2026-11-30T20:41:00-07:00",
    "lastOk": true,
    "color": "#6366f1",
    "mark": "N",
@@ -673,7 +680,7 @@
    "funnel": [],
    "interested": 0,
    "say": [
-    "Anoche guardé la foto del día y armé el resumen de tu semana.",
+    "Anoche guardé la foto del lunes de la oficina.",
     "Esta noche guardo la de hoy."
    ],
    "actions": [],
@@ -690,15 +697,15 @@
    "biz": "Esta oficina",
    "what": "Hace lo que apruebas con el botón Hacerlo: borradores o ramas de prueba, nunca publica.",
    "schedule": "Cada 3 horas de 7 am a 10 pm",
-   "next": "2026-11-30T07:17:00-07:00",
-   "last": "2026-11-29T22:18:00-07:00",
+   "next": "2026-12-01T07:17:00-07:00",
+   "last": "2026-11-30T22:17:00-07:00",
    "lastOk": true,
    "color": "#14b8a6",
    "mark": "I",
    "kpis": [
     [
      "Sugeridas",
-     5
+     7
     ],
     [
      "Aprobadas",
@@ -711,7 +718,7 @@
    ],
    "say": [
     "Anoche no había nada aprobado, así que no construí nada.",
-    "Hay 5 ideas sugeridas esperando tu Hacerlo."
+    "Hay 7 ideas sugeridas esperando tu Hacerlo."
    ],
    "actions": [
     {
@@ -733,28 +740,28 @@
    "id": "implementador"
   },
   {
-   "id": "prospectos",
-   "name": "Buscador de prospectos",
+   "id": "seguimientos",
+   "name": "Seguimientos de la mañana",
    "biz": "Obra Digital",
-   "what": "Busca contratistas de sótanos en Thumbtack y Marketplace, revisa su web y los anota en Notion. Nunca contacta a nadie.",
-   "schedule": "Lun, mié y vie 10:17 am",
-   "next": "2026-11-30T10:17:00-07:00",
-   "last": null,
-   "lastOk": null,
-   "color": "#f97316",
-   "mark": "P",
+   "what": "Revisa quién abrió su demo, qué seguimientos tocan hoy y te manda el mensaje listo para copiar.",
+   "schedule": "Lun a vie 6:45 am",
+   "next": "2026-12-01T06:45:00-07:00",
+   "last": "2026-11-30T06:46:00-07:00",
+   "lastOk": true,
+   "color": "#eab308",
+   "mark": "S",
    "kpis": [
     [
-     "Prospectos en la lista",
-     17
+     "Contactados",
+     2
     ],
     [
-     "Demos listos",
-     5
+     "Seguimientos para hoy",
+     0
     ],
     [
-     "Por armar demo",
-     9
+     "Abrieron su demo",
+     0
     ]
    ],
    "funnel": [
@@ -793,71 +800,14 @@
    ],
    "interested": 0,
    "say": [
-    "Tengo 17 prospectos: 5 demos listos y 9 esperan el suyo.",
-    "Hoy a las 10:17 busco más en Thumbtack y Marketplace."
-   ],
-   "actions": [
-    {
-     "title": "Primer email para los 2 demos listos sin contacto",
-     "why": "Hay 5 demos listos: 3 ya tienen email programado y 2 no. Te propuse los borradores.",
-     "link": "https://app.notion.com/p/426014f5e56a818f9241ecf30614dcd2",
-     "prio": 2
-    },
-    {
-     "title": "Armar demos para los 9 que faltan",
-     "why": "Sin demo no hay seguimiento. Ya hay una tarea sugerida para 2.",
-     "link": "https://app.notion.com/p/426014f5e56a818f9241ecf30614dcd2",
-     "prio": 3
-    }
-   ],
-   "links": [
-    [
-     "Ver leads en Notion",
-     "https://app.notion.com/p/426014f5e56a818f9241ecf30614dcd2"
-    ]
-   ],
-   "zone": "cl"
-  },
-  {
-   "id": "seguimientos",
-   "name": "Seguimientos de la mañana",
-   "biz": "Obra Digital",
-   "what": "Revisa quién abrió su demo, qué seguimientos tocan hoy y te manda el mensaje listo para copiar.",
-   "schedule": "Lun a vie 6:45 am",
-   "next": "2026-11-30T06:45:00-07:00",
-   "last": "2026-11-28T09:44:00-07:00",
-   "lastOk": true,
-   "color": "#eab308",
-   "mark": "S",
-   "kpis": [
-    [
-     "Contactados",
-     2
-    ],
-    [
-     "Seguimientos para hoy",
-     0
-    ],
-    [
-     "Abrieron su demo",
-     0
-    ]
-   ],
-   "funnel": [],
-   "interested": 0,
-   "say": [
-    "Hoy salieron los 2 primeros contactos; nadie ha abierto su demo fuera de tus pruebas.",
-    "Tampoco hay respuestas todavía; te aviso apenas alguien conteste."
+    "Revisé 17 prospectos: nadie abrió su demo fuera de tus pruebas y no hay respuestas.",
+    "Los 2 primeros seguimientos tocan el jueves."
    ],
    "actions": [],
    "links": [
     [
-     "Ver leads en Notion",
+     "Prospectos en Notion",
      "https://app.notion.com/p/426014f5e56a818f9241ecf30614dcd2"
-    ],
-    [
-     "Aperturas de demos",
-     "https://docs.google.com/spreadsheets/d/1NVmKHqeGm6DcOf2LCQPrDEcK2xVV516a2SGVcPtE5es/edit"
     ]
    ],
    "zone": "cl"
@@ -868,15 +818,15 @@
    "biz": "Utah Home For Sale Deals",
    "what": "Toma una casa de 'Casas para promover', hace el Reel con fotos reales y te deja el caption listo. Tú lo publicas.",
    "schedule": "Todos los días 10:39 am",
-   "next": "2026-11-30T10:39:00-07:00",
-   "last": "2026-11-29T10:39:00-07:00",
+   "next": "2026-12-01T10:39:00-07:00",
+   "last": "2026-11-30T10:39:00-07:00",
    "lastOk": true,
    "color": "#ec4899",
    "mark": "R",
    "kpis": [
     [
      "Videos listos",
-     1
+     2
     ],
     [
      "Aprobados",
@@ -884,25 +834,19 @@
     ],
     [
      "Casas pendientes reales",
-     0
+     5
     ]
    ],
    "funnel": [],
    "interested": 0,
    "say": [
-    "Ayer no hice reel: no hay ninguna casa real Pendiente.",
-    "Las 10 filas Pendientes son reels de Instagram guardados aquí por error."
+    "Ayer hice el reel de un townhome en Taylorsville; el de Heber City no, porque las fotos eran de otra unidad.",
+    "Quedan 5 casas reales en la cola, 0 créditos usados."
    ],
    "actions": [
     {
-     "title": "Agregar casas a la cola",
-     "why": "Sin casas reales pendientes, el Reel de hoy tampoco se hace. Hay una tarea sugerida para buscar candidatas.",
-     "link": "https://app.notion.com/p/426014f5e56a8186bdabe9969c0e707f",
-     "prio": 1
-    },
-    {
-     "title": "Sacar los 10 reels guardados por error",
-     "why": "Se guardaron en Casas para promover en vez de Reel Inbox; te propuse moverlos.",
+     "title": "Revisar los 2 videos listos",
+     "why": "Hay 2 reels en Video listo esperando tu aprobación.",
      "link": "https://app.notion.com/p/426014f5e56a8186bdabe9969c0e707f",
      "prio": 2
     }
@@ -914,38 +858,6 @@
     ]
    ],
    "zone": "re"
-  },
-  {
-   "id": "reels-review",
-   "name": "Revisión diaria de reels",
-   "biz": "Aprendizaje",
-   "what": "Mira y escucha los reels que guardas en Reel Inbox y anota ideas en Reel Insights.",
-   "schedule": "Todos los días 8:47 pm",
-   "next": "2026-11-30T20:47:00-07:00",
-   "last": "2026-11-29T20:47:00-07:00",
-   "lastOk": true,
-   "color": "#a855f7",
-   "mark": "V",
-   "kpis": [
-    [
-     "Revisados anoche",
-     49
-    ]
-   ],
-   "funnel": [],
-   "interested": 0,
-   "say": [
-    "Anoche revisé a fondo 49 posts en 4 tandas y anoté las ideas en Reel Insights.",
-    "Esta noche reviso los nuevos que guardes."
-   ],
-   "actions": [],
-   "links": [
-    [
-     "Reel Insights",
-     "https://app.notion.com/p/425014f5e56a816aafc1e988aa3482e7"
-    ]
-   ],
-   "zone": "mp"
   },
   {
    "id": "reels-semanal",
@@ -1034,8 +946,8 @@
    "biz": "C Plus",
    "what": "Proyectos, cobros pendientes y leads nuevos de C Plus.",
    "schedule": "Lunes 6:38 am",
-   "next": "2026-11-30T06:38:00-07:00",
-   "last": "2026-11-23T06:39:00-07:00",
+   "next": "2026-12-07T06:38:00-07:00",
+   "last": "2026-11-30T06:39:00-07:00",
    "lastOk": true,
    "color": "#f2a33a",
    "mark": "C",
@@ -1043,7 +955,8 @@
    "funnel": [],
    "interested": 0,
    "say": [
-    "El último resumen salió bien el 23 de nov; hoy a las 6:38 mando el de esta semana."
+    "Ayer mandé el resumen: 1 proyecto activo, 1 paso atrasado y 1 proyecto sin asignar.",
+    "El próximo sale el lunes 7."
    ],
    "actions": [],
    "links": [
@@ -1069,7 +982,7 @@
    "funnel": [],
    "interested": 0,
    "say": [
-    "Mañana martes 1 de diciembre reviso tus skills."
+    "Hoy a las 11:41 reviso qué skills usaste este mes."
    ],
    "actions": [],
    "links": [],
@@ -1086,7 +999,7 @@
    "color": "#fb923c",
    "mark": "E",
    "say": [
-    "Mañana confirmo si salieron 2 emails programados."
+    "Hoy a las 9 confirmo si salieron 2 emails programados."
    ],
    "links": [
     [
@@ -1112,7 +1025,7 @@
    "color": "#fdba74",
    "mark": "F",
    "say": [
-    "El miércoles confirmo si salió el último email programado."
+    "Mañana miércoles confirmo si salió el último email programado."
    ],
    "links": [
     [
@@ -1149,21 +1062,15 @@
   "summary": "Hoy tienes 6 pendientes y para cada uno hay una skill lista.",
   "say": [
    "Tengo 6 skills para lo que tienes pendiente.",
-   "Mañana martes llega la revisión mensual de skills."
+   "Hoy a las 11:41 llega la revisión mensual de skills; mañana actualizo tu lista de uso."
   ],
   "stats": "últimos 30 días",
   "recs": [
    {
-    "for": "La cola de casas para reels no tiene casas reales",
-    "skill": "listing-launcher",
-    "why": "de una casa con fotos reales saca reel, captions y DMs",
-    "prompt": "Lanza este listing con listing-launcher: (link de la casa)"
-   },
-   {
-    "for": "Primer email para 2 demos listos sin contacto",
+    "for": "Primer email para 2 demos listos sin ningún contacto",
     "skill": "growth-skills:cold-email",
     "why": "asunto corto y un gancho personal por negocio",
-    "prompt": "Escribe con cold-email el primer email para los 2 prospectos de Obra Digital con demo listo y sin contacto, como borradores en Gmail"
+    "prompt": "Escribe con cold-email el primer email para los prospectos de Obra Digital con demo listo y sin contacto, como borradores en Gmail"
    },
    {
     "for": "Armar demos para 9 prospectos de Obra Digital",
@@ -1172,16 +1079,22 @@
     "prompt": "Prepara el demo y el ángulo para 2 prospectos de Obra Digital en estado Researched"
    },
    {
+    "for": "C Plus y Sonec sin uso desde el sábado",
+    "skill": "client-insights:reporte-dueno",
+    "why": "reporte corto para el dueño con 3 sugerencias",
+    "prompt": "Haz el reporte de uso de C Plus para el dueño con client-insights, como borrador"
+   },
+   {
     "for": "Avisos de seguridad de C Plus y Sonec",
     "skill": "skills-oficiales:supabase",
     "why": "guía oficial para revisar permisos y funciones",
     "prompt": "Revisa los avisos de seguridad de C Plus con la skill oficial de Supabase y propón cambios en una rama"
    },
    {
-    "for": "C Plus y Sonec sin uso desde el sábado",
-    "skill": "client-insights:reporte-dueno",
-    "why": "reporte corto para el dueño con 3 sugerencias",
-    "prompt": "Haz el reporte de uso de C Plus para el dueño con client-insights"
+    "for": "Botón de WhatsApp fijo en el sitio de Caccer",
+    "skill": "anthropic-skills:pulido-de-apps",
+    "why": "detalles de botón fijo que funcionen bien en el celular",
+    "prompt": "Con pulido-de-apps, propone un botón de WhatsApp fijo en la foto de cada auto de Caccer, en una rama de prueba"
    },
    {
     "for": "Base de datos para las reservas de Petit Atelier",
@@ -1222,6 +1135,6 @@
     "why": "sin uso en un mes y se cruza con growth-skills e instagram"
    }
   ],
-  "updated": "2026-11-30T06:50:00-07:00"
+  "updated": "2026-12-01T06:28:00-07:00"
  }
 }
